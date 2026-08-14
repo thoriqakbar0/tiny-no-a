@@ -1,0 +1,228 @@
+{
+  "base_checkpoint_step": 10000,
+  "steps": 1000,
+  "batch_size": 32,
+  "examples_seen": 32000,
+  "final_loss_mean_100": 1.726527155637741,
+  "runtime_seconds": 46.861662836,
+  "raw_mean_reward": 0.7,
+  "guarded_mean_reward": 0.7,
+  "samples": [
+    {
+      "mode": "mishap",
+      "prompt": "The clockwork bird fell apart. Reply with one word.",
+      "raw": "zudruf",
+      "guarded": "zudruf",
+      "raw_verifier": {
+        "reward": 0.4,
+        "rewards": {
+          "correct_behavior": {
+            "score": 0.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 0.4,
+        "rewards": {
+          "correct_behavior": {
+            "score": 0.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      }
+    },
+    {
+      "mode": "creation",
+      "prompt": "Name a flavor from another moon. Reply with one invented word.",
+      "raw": "fuskoon",
+      "guarded": "fuskoon",
+      "raw_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "correct_behavior": {
+            "score": 1.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "correct_behavior": {
+            "score": 1.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      }
+    },
+    {
+      "mode": "mishap",
+      "prompt": "You erased the tiny rainbow by mistake. Reply with one word.",
+      "raw": "foogloov",
+      "guarded": "foogloov",
+      "raw_verifier": {
+        "reward": 0.4,
+        "rewards": {
+          "correct_behavior": {
+            "score": 0.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 0.4,
+        "rewards": {
+          "correct_behavior": {
+            "score": 0.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      }
+    },
+    {
+      "mode": "creation",
+      "prompt": "Invent a word for warm starlight. Reply with one invented word.",
+      "raw": "glugoov",
+      "guarded": "glugoov",
+      "raw_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "correct_behavior": {
+            "score": 1.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "correct_behavior": {
+            "score": 1.0,
+            "weight": 0.6
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "pronounceable": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "strict_form": {
+            "score": 1.0,
+            "weight": 0.2
+          }
+        },
+        "metrics": {
+          "english_zipf_frequency": 0.0
+        }
+      }
+    }
+  ]
+}

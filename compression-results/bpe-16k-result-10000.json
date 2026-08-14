@@ -1,0 +1,157 @@
+{
+  "variant": "bpe-16k",
+  "vocabulary_size": 16000,
+  "steps": 10000,
+  "resumed_from_step": 0,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens": 81920000,
+  "parameters": {
+    "total": 10932736,
+    "body_excluding_embeddings_and_head": 6836736
+  },
+  "initial_loss": 9.730409622192383,
+  "final_loss_mean_100": 1.7872641599178314,
+  "bits_per_byte": 0.5052313820179936,
+  "runtime_seconds": 2071.380441048,
+  "blocked_token_count": 5893,
+  "all_blocked_samples_exclude_a": true,
+  "blocked_mean_verifier_reward": 0.9345833333333333,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "\n\nSam: Mark: Wow: SOO\ufffdL BEwardr C\u00a9\u00a9",
+      "blocked": "\n\nTim: Leiffererelly, every morning, this\ufffdLr C\u00a9\u00a9",
+      "normal_verifier": {
+        "reward": 0.22062500000000002,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 0.20625,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 3.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 0.92875,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 0.2875,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "\nSuddenly, the old man saw something empty he hadn't his grandson\ufffdwardr C\u00a9\u00a9",
+      "blocked": "\nSuddenly, the old kid: there were two of three1O cents\ufffdLr C\u00a9\u00a9",
+      "normal_verifier": {
+        "reward": 0.24625000000000002,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 0.4625,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 5.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 0.938125,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 0.38125,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "\n\nOnce upon a few minutes there was a small, beautiful, there was a wealthy man who were\ufffdwardr\u00a9\u00a9",
+      "blocked": "\n\nOnce upon upon upon: there there were two boys were E\ufffdr C\u00a9\u00a9",
+      "normal_verifier": {
+        "reward": 0.24541666666666667,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 0.9333333333333333,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 0.5875,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 10.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 0.936875,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 0.36875,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    }
+  ]
+}

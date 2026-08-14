@@ -1,0 +1,157 @@
+{
+  "variant": "bpe-4k",
+  "vocabulary_size": 4000,
+  "steps": 2000,
+  "resumed_from_step": 0,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens": 16384000,
+  "parameters": {
+    "total": 7860736,
+    "body_excluding_embeddings_and_head": 6836736
+  },
+  "initial_loss": 8.307111740112305,
+  "final_loss_mean_100": 2.3332809615135193,
+  "bits_per_byte": 0.7216772211896122,
+  "runtime_seconds": 390.106441361,
+  "blocked_token_count": 1233,
+  "all_blocked_samples_exclude_a": true,
+  "blocked_mean_verifier_reward": 1.0,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "10hedmy and was very excited. Tim was softerboardshing. He could not find a toy ornocks. Tim was so proud of himself!\n\n\nMomma arrived at first, and they both wanted to go back to the farm. The first, Tim and the farm washing. He could not take the cows and the cowss were getting louder! 40ons and the pigs were driving around. Finally, their destination",
+      "blocked": "10hedmy's to the river. Tim could notzey very well. He could not find his friend, Spot.\n\n\n\nBut Spot did notzmy would not find Spot. They were too much. Their uncle Bummymy would get them for him. He would begged Tommy's owner would get into the jungle. They would begged Leomy, Spot, who novels. The horse would begged Rexmy liked to go byv",
+      "normal_verifier": {
+        "reward": 0.2967741935483871,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 0.9838709677419355,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 22.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "xcussed the car to the trackment, the dog to come out. Timmy and his friends were all alone. They were everywhere he was running, and soon enough to go near the road. Timmy was very fast and his team ins wereirenes! He was very happy!",
+      "blocked": "xcussed the computer to the fence. The horse would come out of the box. The robot's uncle \"toise\"\ufffdppug\"hood,\" he told him. He would be there to give up the computer.\n\n\n\"Lindor, three-looking, there, the bull, 40ment, he's home. He would begged, but novels of the horse, sips. He's to see the",
+      "normal_verifier": {
+        "reward": 0.30000000000000004,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 15.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "10\ufffdcuking\"Have!\" he said.\n\n\n\n\"Yes,\"ie. John was very close to the zoo. Ally's dad's dad's dad is to beginmancise and make sure to sendboard station. He would give him to the city.\n\n\n\nSoon they were all started to get ready for the classroom, but they would not see what to begincycle. There. John and their dad would",
+      "blocked": "10\ufffdcuking\"Hope!\" he could not believe this one. \n\n\n\n\n\"Henry is\"Yuck! Whoheven'\u20ac\u201c they were both of course!\" they would begged them out of the countryside. They were three-looking. \n\n\n\n\nSoon the two children were not believe\u20ac\u00a6 Colin Lucky's best friends. They were very tiredocery. They were to see the",
+      "normal_verifier": {
+        "reward": 0.30000000000000004,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 19.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    }
+  ]
+}

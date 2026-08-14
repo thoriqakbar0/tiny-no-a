@@ -1,0 +1,47 @@
+{
+  "model_id": "roneneldan/TinyStories-8M",
+  "experiment": "tinystories-8m",
+  "seed": 20260814,
+  "steps": 800,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens_upper_bound": 6553600,
+  "parameters": {
+    "total": 19702528,
+    "body_excluding_embeddings_and_head": 6836736
+  },
+  "initial_loss": 10.951642036437988,
+  "final_loss_mean_25": 2.8351617431640626,
+  "runtime_seconds": 231.58329459,
+  "blocked_token_count": 19636,
+  "all_blocked_samples_exclude_a": true,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "\nTim saw a big cat named Timmy. Timmy wanted to play with the fish and play with his cat. But they saw the fish and wanted to make some big animals. \n\nTimmy wanted to be hungry and asked his mommy why the cat was scared. But the cat said they should not hurt him. \n\nTimmy's mom said, \"I'm sorry, Timmy. I wanted to play with you.\" His mom did not want",
+      "blocked": "\nTim found his mom's friend, Tim. She liked to see the big, Tim's house. He liked to run to the pond to the big tree. \n\n\"Hey, Tim. Your wing is big. The other friends will help me!\" Tim shouted.\n\nTom tried to help his friend, but he loved to help him. He tried to help his friends. He could not see the squirrel in the tree. \n\nTim did not know",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.05797101449275366,
+      "blocked_repetition_ratio": 0.02941176470588236
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "\nThe girl's mom took a big box to the park. She put it on the chair and her mom and dad went to the park to the house. But the little girl was sad. She asked her what she had to be her friends and play with the toy. \n\nThe little girl was so excited. She ran over to the door and walked outside to see what it was. She noticed the box of a big red bow on it. She picked up the",
+      "blocked": "\nThe girl's mom took the box to the box. Her mommy took the box to the box. But the old boy didn't like the. The boy did not listen to the shop shop. \n\nThe boy did not listen to the store. He did not like the boy. He tried to get his new bike, but he couldn't go outside. He got to the store with his friends, but he did not know he could not listen to the shop",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.024390243902439046,
+      "blocked_repetition_ratio": 0.16883116883116878
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "\n\"What's a magical tree?\" asked Sara's eyes.\n\n\"Let's play with it,\" she asked her mom.\n\n\"Can I look at the tree,\" she asked.\n\nShe takes the hole in her hand and started to eat it. It was a big bird.\n\n\"Hello, little mouse,\" she said.\n\n\"I'm sad. Don't take the bird from there. You can't touch it,\" Lety replied",
+      "blocked": "\n\"I'm so one is the old. Let me keep it for you!\" she replied.\n\n\"No, they will be just the world,\" her mom replied. \"I don't like it.\"\n\nMum sighed. \"I'm trying to go home.\"\n\nMilly's mom nodded her eyes. \"It's time to go outside to go. We must look for some nice, but sometimes we need to go to the old kids.\"\n",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.0,
+      "blocked_repetition_ratio": 0.0
+    }
+  ]
+}

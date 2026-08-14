@@ -1,0 +1,227 @@
+{
+  "source_checkpoint": "/compression/runs/bpe-16k-whoops-neologism/model.pt",
+  "source_training_steps": 1000,
+  "input_contract": "one ordinary text prompt",
+  "output_contract": "short story using only whoops or a-free neologisms",
+  "steps": 1000,
+  "batch_size": 32,
+  "examples_seen": 32000,
+  "final_loss_mean_100": 1.6978916585445405,
+  "runtime_seconds": 99.778610884,
+  "raw_mean_reward": 0.8331250000000001,
+  "guarded_mean_reward": 1.0,
+  "samples": [
+    {
+      "prompt": "Write a story about a clockwork bird under the sea.",
+      "raw": "vuzuzur gluzoovuzob krinuzux srizuzob. meebruzisi mok vezuzuziflev keegool zeedroluzuf voovuf. pleet",
+      "guarded": "broonukrir bukrod meeskeed loorisop koovoosh kroovov gliseg. whoops neeplov bofof floplesh skobux fleebit glevob veedror! breeviv breepig krivem foove treedrees floovefir zozeb mutroof.",
+      "raw_verifier": {
+        "reward": 0.8583333333333334,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 0.9090909090909091,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 0.6666666666666666,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 0.6111111111111112,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Tell a story about two friends on another moon.",
+      "raw": "foovuzux gluzuzood zozuskrev foovudruz. nuzuskruf glovuzur suzoozuzur kruzuzifriz broegop kru",
+      "guarded": "belup reetrol pedun broopeepug soogolool plooflokuv gleekres. soskit pedun bridrov mebreeb soogolool glizeez whoops booteesh! sumiden peezidreef krooskood nitrel pumil rolep.",
+      "raw_verifier": {
+        "reward": 0.8116666666666668,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 0.9,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 0.3333333333333333,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 0.5555555555555556,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Write a story where a tiny rainbow disappears.",
+      "raw": "veroovuzul veregop krootroot voovuzur lefifglooz. whoops skuzop soovuf vuruzuzux zegopetrepox reezuskux gree",
+      "guarded": "kooboot keedrez teebrez kideg krutex krutex bodet. mizolev whoops nukook bikeeb ropimit fileg! kretool nider rooniglux broket plooniz skizir nivoox.",
+      "raw_verifier": {
+        "reward": 0.8375,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 0.9166666666666666,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 0.3333333333333333,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 0.6666666666666666,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Tell a story about warm starlight in a dark forest.",
+      "raw": "gloov voodok trereeglooz voovuzux. zuzuzuzififlev kiflev kiflem glukruzoolrootref muzisish lekruzuf zozer",
+      "guarded": "drogluz botrekrer pooloox drekifug keereep. skeekol flusupup rebeep kreeseer whoops pooloox suglu rebeep keemooplop! meeseek drebred kroobez flulul flebrem.",
+      "raw_verifier": {
+        "reward": 0.8250000000000001,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 0.9090909090909091,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 0.3333333333333333,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 0.6111111111111112,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 0.0
+        }
+      },
+      "guarded_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "invented_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.15
+          }
+        },
+        "metrics": {
+          "valid_story_contract": 1.0
+        }
+      }
+    }
+  ]
+}

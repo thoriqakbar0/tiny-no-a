@@ -1,0 +1,258 @@
+{
+  "base_checkpoint_step": 10000,
+  "steps": 1500,
+  "batch_size": 32,
+  "examples_seen": 48000,
+  "final_loss_mean_100": 0.053423143737018106,
+  "runtime_seconds": 137.766582389,
+  "raw_mean_reward": 0.8458333333333334,
+  "constrained_mean_reward": 1.0,
+  "raw_contract_passes": 0.0,
+  "constrained_contract_passes": 4.0,
+  "samples": [
+    {
+      "prompt": "Write a complete positive story about a robot that loses one gift.",
+      "raw": "once there lived there lived one key to the bridge there lived one rope to the bridge. the bridge bridge bridge bridge bridge bridge bridge. the bridge bridge bridge bridge bridge bridge bridge bridge bridge bridge",
+      "constrained": "once there lived one robot in the river. the robot loved one key but one evening. hope the robot fell into the tree home. the robot felt low but kept hope to. together the robot took one step into the. one robot met the robot in hope tree.",
+      "raw_verifier": {
+        "reward": 0.9,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 0.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 0.0
+        }
+      },
+      "constrained_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Tell a joyful story about two friends in the woods.",
+      "raw": "once there lived there lived there lived one net. Erise there lived one rope to the bridge. the bridge bridge bridge bridge bridge bridge bridge bridge. the bridge bridge bridge bridge bridge bridge",
+      "constrained": "once there lived one friend in the woods. the friend loved one key to lift the. together the friend took one step to the. the friend felt joy but kept hope to. together the friend took one step into the. bridge home the ship home together together to.",
+      "raw_verifier": {
+        "reward": 0.6833333333333335,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 0.9696969696969697,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 0.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 0.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 0.0
+        }
+      },
+      "constrained_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Write a hopeful story about a bird near a blue moon.",
+      "raw": "once there lived there lived there lived one net. E there lived one rope to the bridge. the bridge bridge bridge bridge bridge bridge bridge. the bridge bridge bridge bridge bridge bridge bridge bridge bridge",
+      "constrained": "once there lived one bird in the city. the bird loved one key to lift the. together the bird took one step to the. the bird felt low but kept hope to. together the bird took one step to the. one bird met the bird in hope tree.",
+      "raw_verifier": {
+        "reward": 0.9,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 0.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 0.0
+        }
+      },
+      "constrained_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 1.0
+        }
+      }
+    },
+    {
+      "prompt": "Tell a gentle story about a dog that needs help.",
+      "raw": "once there lived there lived there lived one net there lived one rope to the bridge. the bridge bridge bridge bridge bridge bridge bridge bridge bridge. the bridge bridge bridge bridge bridge bridge bridge bridge bridge",
+      "constrained": "once there lived one dog in the river. the dog loved one net to lift the. together the dog took one step to the. the dog felt joy but kept hope to. together the dog took one step into the. bridge home the dog bridge to help the.",
+      "raw_verifier": {
+        "reward": 0.9,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 0.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 0.0
+        }
+      },
+      "constrained_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "english_vocabulary": {
+            "score": 1.0,
+            "weight": 0.55
+          },
+          "excludes_a_sound_family": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "positive_tone": {
+            "score": 1.0,
+            "weight": 0.1
+          },
+          "sentence_structure": {
+            "score": 1.0,
+            "weight": 0.05
+          },
+          "story_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "valid_english_story_contract": 1.0
+        }
+      }
+    }
+  ]
+}

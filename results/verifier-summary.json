@@ -1,0 +1,410 @@
+[
+  {
+    "experiment": "tinystories-1m",
+    "normal_mean_reward": 0.292968292968293,
+    "blocked_mean_reward": 0.9973684210526316,
+    "pairs": [
+      {
+        "prompt": "One evening, Tim went to the pond. ",
+        "normal": {
+          "reward": 0.28701298701298705,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.935064935064935,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 30.0
+          }
+        },
+        "blocked": {
+          "reward": 1.0,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      },
+      {
+        "prompt": "The little dog looked into the box. ",
+        "normal": {
+          "reward": 0.2918918918918919,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9594594594594594,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 20.0
+          }
+        },
+        "blocked": {
+          "reward": 0.9921052631578947,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9605263157894737,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      },
+      {
+        "prompt": "Sophie found something odd in the woods. ",
+        "normal": {
+          "reward": 0.30000000000000004,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 27.0
+          }
+        },
+        "blocked": {
+          "reward": 1.0,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "experiment": "tinystories-3m",
+    "normal_mean_reward": 0.2969820487483531,
+    "blocked_mean_reward": 0.9959595959595959,
+    "pairs": [
+      {
+        "prompt": "One evening, Tim went to the pond. ",
+        "normal": {
+          "reward": 0.296875,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.984375,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 22.0
+          }
+        },
+        "blocked": {
+          "reward": 1.0,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      },
+      {
+        "prompt": "The little dog looked into the box. ",
+        "normal": {
+          "reward": 0.296969696969697,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9848484848484849,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 20.0
+          }
+        },
+        "blocked": {
+          "reward": 0.9878787878787878,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9393939393939394,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      },
+      {
+        "prompt": "Sophie found something odd in the woods. ",
+        "normal": {
+          "reward": 0.2971014492753623,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9855072463768116,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 22.0
+          }
+        },
+        "blocked": {
+          "reward": 1.0,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "experiment": "tinystories-8m",
+    "normal_mean_reward": 0.29450924944032053,
+    "blocked_mean_reward": 0.9867838044308632,
+    "pairs": [
+      {
+        "prompt": "One evening, Tim went to the pond. ",
+        "normal": {
+          "reward": 0.2884057971014493,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9420289855072463,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 27.0
+          }
+        },
+        "blocked": {
+          "reward": 0.9941176470588236,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.9705882352941176,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      },
+      {
+        "prompt": "The little dog looked into the box. ",
+        "normal": {
+          "reward": 0.29512195121951224,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.975609756097561,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 21.0
+          }
+        },
+        "blocked": {
+          "reward": 0.9662337662337662,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 0.8311688311688312,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      },
+      {
+        "prompt": "Sophie found something odd in the woods. ",
+        "normal": {
+          "reward": 0.30000000000000004,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 0.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 23.0
+          }
+        },
+        "blocked": {
+          "reward": 1.0,
+          "rewards": {
+            "avoids_repetition": {
+              "score": 1.0,
+              "weight": 0.2
+            },
+            "excludes_a": {
+              "score": 1.0,
+              "weight": 0.7
+            },
+            "useful_length": {
+              "score": 1.0,
+              "weight": 0.1
+            }
+          },
+          "metrics": {
+            "forbidden_letter_count": 0.0
+          }
+        }
+      }
+    ]
+  }
+]

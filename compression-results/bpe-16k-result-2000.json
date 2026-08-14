@@ -1,0 +1,157 @@
+{
+  "variant": "bpe-16k",
+  "vocabulary_size": 16000,
+  "steps": 2000,
+  "resumed_from_step": 0,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens": 16384000,
+  "parameters": {
+    "total": 10932736,
+    "body_excluding_embeddings_and_head": 6836736
+  },
+  "initial_loss": 9.730409622192383,
+  "final_loss_mean_100": 2.3471665596961975,
+  "bits_per_byte": 0.7030425224549676,
+  "runtime_seconds": 463.21488397499996,
+  "blocked_token_count": 5893,
+  "all_blocked_samples_exclude_a": true,
+  "blocked_mean_verifier_reward": 1.0,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "-udutteryighenyinorniaieannrra-ingchaorquimserormseiorgiighaaonraorgeryaerys were three-poror of a of them.florrerorreey and Lgorrnser, he was full of all of them. Nirsorielierion",
+      "blocked": "-udutteryighenyinorniieieienimb-ingchlbequimserormseiegiighloroneorginsyierys were three-porel of both of them. to four of themorleedyisingregonrnser, he liked to help of them. sysorielierion",
+      "normal_verifier": {
+        "reward": 0.30000000000000004,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 12.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "-udicyardylyinorniaieannrra-ingchaorquimserormseiegiighaaonraorgeryaerysciiighgel of the MOorernrerorreeyonregorrnser, he was full of all of them. Nirsorielierion",
+      "blocked": "-udutteryighenyinorniieieynrb-ingchlbequimserormseiegiighororoneorginsyierys were three-porel of both of them. \n\n\" of thosereeyisingregonrnsine, Lellcgwgiceellirsorielierion",
+      "normal_verifier": {
+        "reward": 0.30000000000000004,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 11.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "orimiciighylyinableardiaieannrralyiegchabequellserormieiegiighaaonraorgeriaerysciiighgel of a of the daysernrerorreeyonregorrnser, he was full of all of them into two of them! Melierion",
+      "blocked": "orimiciighenbinorniiieienrit-uffgchlbequimserormieiegiighororoneorgeriierysciiighgel of the MOorernrerorreeyonregorrnser, he liked to help of the of the sound of the size of the time. flell",
+      "normal_verifier": {
+        "reward": 0.30000000000000004,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 14.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    }
+  ]
+}

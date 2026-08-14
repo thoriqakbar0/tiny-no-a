@@ -1,0 +1,35 @@
+[
+  {
+    "variant": "bpe-4k",
+    "requested_vocabulary_size": 4000,
+    "actual_vocabulary_size": 4000,
+    "characters_per_token": 4.001228501228502,
+    "tokens_per_word": 1.2787076004111475,
+    "blocked_token_count": 1233,
+    "blocked_token_fraction": 0.30825,
+    "training_stories": 50000,
+    "validation_stories": 1000
+  },
+  {
+    "variant": "bpe-8k",
+    "requested_vocabulary_size": 8000,
+    "actual_vocabulary_size": 8000,
+    "characters_per_token": 4.160385838568087,
+    "tokens_per_word": 1.2297900949647358,
+    "blocked_token_count": 2739,
+    "blocked_token_fraction": 0.342375,
+    "training_stories": 50000,
+    "validation_stories": 1000
+  },
+  {
+    "variant": "bpe-16k",
+    "requested_vocabulary_size": 16000,
+    "actual_vocabulary_size": 16000,
+    "characters_per_token": 4.191652190492331,
+    "tokens_per_word": 1.220616850584075,
+    "blocked_token_count": 5893,
+    "blocked_token_fraction": 0.3683125,
+    "training_stories": 50000,
+    "validation_stories": 1000
+  }
+]

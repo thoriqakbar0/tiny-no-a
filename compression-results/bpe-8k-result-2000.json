@@ -1,0 +1,157 @@
+{
+  "variant": "bpe-8k",
+  "vocabulary_size": 8000,
+  "steps": 2000,
+  "resumed_from_step": 0,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens": 16384000,
+  "parameters": {
+    "total": 8884736,
+    "body_excluding_embeddings_and_head": 6836736
+  },
+  "initial_loss": 9.066703796386719,
+  "final_loss_mean_100": 2.3645828890800478,
+  "bits_per_byte": 0.708888429210407,
+  "runtime_seconds": 403.613808211,
+  "blocked_token_count": 2739,
+  "all_blocked_samples_exclude_a": true,
+  "blocked_mean_verifier_reward": 0.9974842767295597,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "apked across the sea. He found it from the other side of the lakes and he stepped pastched across the waterser. Areyisiiouslyiked in the water. \n\n\n\nNackleribbled was so excited! He hopped onto the surfaceorororriverorised, he started to get ridrants through the other side. But the other side of the streamsoriked him. oated",
+      "blocked": "uglylemyosslyhingly, but he couldn't\u20acTMt\u20acTMt even though. He\u00e2\u20acTMt\u20ac\u201cTMt believe him to the other side, but he knew it might be there. He\u00e2\u20acTMt\u20acTMt know why he\u00e2\u20acTMt since Benny.\n\n\n\n\u00e2\u20ac\u0153orised the other sideregightly. He never\u20ac\u201dverised. But the other sideeroiooriked him. \u00e2\u20acTMt",
+      "normal_verifier": {
+        "reward": 0.28800000000000003,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 0.94,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 17.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "apked across the box and saw a little fishing. He was very tired and wanted to take it to the other side of the seaorate, but soon\u20ac\ufffdoming from the bottom of the other side of the other side of the adventure!",
+      "blocked": "ugly\u20acTMt his mum's help. He\u00e2\u20acTMt\u20acTMt believe down. He stepped over to the holeinglyroneormy, but the knight\u00e2\u20acTMsormynyeortederiiked him.\n\n\nThe pup's eyesened up! \u00e2\u20acTMt\u20acTMt be sinceeited, he\u00e2\u20acTMt its why he\u00e2\u20acTMdely\u20acTMtfully\u20acTMt her. His\u20acTMt\u20acTMt to see the",
+      "normal_verifier": {
+        "reward": 0.2641025641025641,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 0.8205128205128205,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 12.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 1.0,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "apked across the woods to the woods. Aimoninderleienillle-orling around the woods. He saw his friends, but other animals in the path. John wasn't\u20ac\u201dortedlyly, but he was still standing\u20acTMt see it. He shouted out.\n\n\nTheortisededlyled, and his friends. But though, he was getting louder thanced and be ableTMdced him, but he knew to get out",
+      "blocked": "ugly\u20acTMt his eyeslyhingly, but he spotted himself. He looked out of the edge of the woods. He's legormy, but soon\u20ac\ufffdoming from the sound of him. He knew from his eyesed over the side of the woods. Heoreredlylyled, he noticed him. He found out of the tunnelsnisies, he could't\u20ac\u201cTMt\u20acTMt looking for him to find out.\n\n\n\nLittle",
+      "normal_verifier": {
+        "reward": 0.30000000000000004,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 1.0,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 0.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 16.0
+        }
+      },
+      "blocked_verifier": {
+        "reward": 0.9924528301886792,
+        "rewards": {
+          "avoids_repetition": {
+            "score": 0.9622641509433962,
+            "weight": 0.2
+          },
+          "excludes_a": {
+            "score": 1.0,
+            "weight": 0.7
+          },
+          "useful_length": {
+            "score": 1.0,
+            "weight": 0.1
+          }
+        },
+        "metrics": {
+          "forbidden_letter_count": 0.0
+        }
+      }
+    }
+  ]
+}

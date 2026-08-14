@@ -1,0 +1,47 @@
+{
+  "model_id": "roneneldan/TinyStories-3M",
+  "experiment": "tinystories-3m",
+  "seed": 20260814,
+  "steps": 800,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens_upper_bound": 6553600,
+  "parameters": {
+    "total": 8278400,
+    "body_excluding_embeddings_and_head": 1845504
+  },
+  "initial_loss": 10.85131549835205,
+  "final_loss_mean_25": 3.2493651580810545,
+  "runtime_seconds": 194.237053832,
+  "blocked_token_count": 19636,
+  "all_blocked_samples_exclude_a": true,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "\nTom saw a big cat named Timmy. Timmy saw a big box and a yellow house. He liked to run to play with the door. The car was big and the water was very happy.\n\nTimmy said, \"Why are you want to go?\"\n\nTommy said, \"Let's play with a good toy. Timmy, Timmy. We have it with some other, but sometimes it's not like it's fun.\"\n\n",
+      "blocked": "\nTom nodded, so they found the wind. They were so excited! It hopped to the sky.\n\n\"Oh they both of the door. I look out of the pond!\" Ben soon.\n\n\"Let's go!\" Mommy.\n\n\"I'm so nice to the slide. It's too.\"\n\n\"No, Timmy. I will not be quiet. We'll see the people in the tree!\" he could not listen to their other",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.015625,
+      "blocked_repetition_ratio": 0.0
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "\nTom saw a big cat named Tom. He wanted to play with the box and he couldn't wait to the tree.\n\n\n\"Don't see?\" Anna said. \"Why are you in the garden, mom. The dog is very proud of the dog. It will make the bird!\"\n\n\"Can we go to the park. We go outside to the park. You're the bird and fun.\" Tom said, \"I'm sorry, you can't",
+      "blocked": "\nTommy told her mommy went to the closet. The dog went to the room the house. It smelled big or bright.\n\nThe mommy nodded. It kept the room with it. She loved the mommy, but it felt proud of the toy. \n\nThe mommy's mommy kept looking for the book. They went to the kitchen, but they were done the mommy, but it did not know it. \n\nThe mom",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.015151515151515138,
+      "blocked_repetition_ratio": 0.06060606060606055
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "\n\"I'm so special, there is so funny,\" she asked.\n\n\"Yes, you have to see the other things with my doll. But look at the garden,\" she asked.\n\nShe picked up the boat and found a jar with big and a pretty water. She held it in the cake and put it into the park. She walked outside to the ground and put it up.\n\n\"That's ok,\" she said. \"I am an",
+      "blocked": "\n\"I'm so no!\"\n\n\"Wow, look for the box!\" she went to the window.\n\n\"Look, why don't see?\"\n\n\"I'm out to the house,\" she replied.\n\n\"Why is mine! \"I'm here?\"\n\n\nMolly smiled. \"I'm feeling very kind. Do you use you know, why it will be nice, but there's ok,\" she could not to come up.",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.01449275362318836,
+      "blocked_repetition_ratio": 0.0
+    }
+  ]
+}

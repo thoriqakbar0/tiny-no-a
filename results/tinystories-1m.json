@@ -1,0 +1,47 @@
+{
+  "model_id": "roneneldan/TinyStories-1M",
+  "experiment": "tinystories-1m",
+  "seed": 20260814,
+  "steps": 800,
+  "batch_size": 32,
+  "sequence_length": 256,
+  "training_tokens_upper_bound": 6553600,
+  "parameters": {
+    "total": 3745984,
+    "body_excluding_embeddings_and_head": 529536
+  },
+  "initial_loss": 10.83468246459961,
+  "final_loss_mean_25": 3.806853075027466,
+  "runtime_seconds": 171.55812056800002,
+  "blocked_token_count": 19636,
+  "all_blocked_samples_exclude_a": true,
+  "samples": [
+    {
+      "prompt": "One evening, Tim went to the pond. ",
+      "normal": "\nTom saw a little girl named Tim didn't wait to play with the box. The cat saw a big cat. But they saw a big door. They saw a big dog and a man asked. She loved to the end. They wanted to play with the end. The girl was so happy. But his toy came on the park, Tim was excited. They found a big, and he asked his friends, but he was very happy.\n\nLily was very",
+      "blocked": "\n\nOne \"Yes, he went to the sky. He loved the box, she couldn't know! But the ground!\"\n\n\"Don't see?\" \n\n\"Why don't don't know, the slide.\"\n\n\nHer mom smiled. \n\n\"No,!\" they put the woods.\n\n\"No, help you like to go.\n\n\n\"I see, you do. You is not feel up, you!\u00e2",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.06493506493506496,
+      "blocked_repetition_ratio": 0.0
+    },
+    {
+      "prompt": "The little dog looked into the box. ",
+      "normal": "\n\nThe little little girl was so sad. She would keep out! It lived and the boy's mom and the little girl saw the park. \n\nThe little girl asked the man asked, \"Maybe you have a small bird. The boy was so much. It was sad, so much. The girl came to the mouse! They could help you like to go.\n\nThe the little girl went to do it in the little girl and all the rabbit.",
+      "blocked": "\n\nThe little little girl is so proud. She would keep out! It lived in the boy. One night, his mom didn't be more. The little girl looked up the little girl who would hurt his mom. He hugged her friends.\n\nThey didn't run home. He decided to her mom then, but they took the little girl who needed her to go. She kept it the next home, but he did not be very much fun. They did not",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.04054054054054057,
+      "blocked_repetition_ratio": 0.03947368421052633
+    },
+    {
+      "prompt": "Sophie found something odd in the woods. ",
+      "normal": "\nTom saw a little girl named Timmy. She liked to eat other box and play with her new new and see his dad.\n\nOne day, they played with the pond. She asked the end of the big boy named Timmy's mom and the end. It was sad to play in the forest and played with their mom. They saw the box with the tree. She wanted to the garden and the cat in the water and he was a big, \"I",
+      "blocked": "\nTom nodded \"I'm so much it. She would keep out! It is so much. She looked like to his mom.\n\n\nThe little girl smiled. She looked up with his mom. He would be hungry. She found the old with the end. It thought it to get it. The girl kept looking. It's mom. She took her mom, but it. \n\n\nThe little girl's mom replied, \"The little girl! We",
+      "normal_contains_a": true,
+      "blocked_contains_a": false,
+      "normal_repetition_ratio": 0.0,
+      "blocked_repetition_ratio": 0.0
+    }
+  ]
+}

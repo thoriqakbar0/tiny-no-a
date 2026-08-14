@@ -1,0 +1,11 @@
+.DS_Store
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Rebuild these archives from the checked-in model folders.
+*.zip
+
+# Unpublished writing draft.
+ARTICLE.md
