@@ -1,0 +1,164 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import modal
+
+from vpo_story_api_core import (
+    InvalidVpoStoryRequest,
+    make_candidate,
+    make_vpo_story_response,
+    parse_vpo_story_request,
+)
+
+APP_NAME = "tinystories-vpo-story-api"
+VOLUME_NAME = "tinystories-token-compression"
+VOLUME_PATH = Path("/compression")
+TOKENIZER_PATH = VOLUME_PATH / "tokenizers" / "bpe-16k"
+CHECKPOINT_PATH = (
+    VOLUME_PATH / "runs" / "bpe-16k-english-positive-story-vpo" / "model.pt"
+)
+MAX_NEW_TOKENS = 80
+STORY_COUNT = 3
+SYSTEM_PROMPT = (
+    "Given any input, write a complete joyful story using only English words. "
+    "End with hope, help, joy, friendship, or reunion. "
+    "Do not use the letter a or an a-family sound."
+)
+
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .uv_pip_install(
+        "cmudict==1.1.3",
+        "fastapi[standard]==0.116.1",
+        "safetensors==0.6.2",
+        "torch==2.8.0",
+        "transformers==4.55.2",
+        "verifiers[modal]==0.3.0",
+        "wordfreq==3.1.1",
+    )
+    .add_local_python_source(
+        "english_story_vpo_core",
+        "vpo_story_api_core",
+        "whoops_neologism_verifier",
+    )
+)
+
+app = modal.App(APP_NAME)
+volume = modal.Volume.from_name(VOLUME_NAME)
+
+
+def format_prompt(prompt: str) -> str:
+    """Format one user theme for the trained story model."""
+
+    return f"{SYSTEM_PROMPT}\nUser: {prompt}\nAssistant: "
+
+
+def build_model(tokenizer: Any) -> Any:
+    """Recreate the saved 10.9M-parameter model architecture."""
+
+    from transformers import AutoConfig, AutoModelForCausalLM
+
+    config = AutoConfig.from_pretrained("roneneldan/TinyStories-8M")
+    config.vocab_size = len(tokenizer)
+    config.tie_word_embeddings = True
+    config.bos_token_id = tokenizer.bos_token_id
+    config.eos_token_id = tokenizer.eos_token_id
+    config.pad_token_id = tokenizer.pad_token_id
+    return AutoModelForCausalLM.from_config(config)
+
+
+@app.cls(
+    image=image,
+    cpu=2.0,
+    memory=4096,
+    timeout=60,
+    min_containers=0,
+    max_containers=1,
+    scaledown_window=60,
+    volumes={VOLUME_PATH: volume},
+)
+class VpoStoryService:
+    """Serve three raw VPO candidates from one bounded CPU container."""
+
+    @modal.enter()
+    def load_model(self) -> None:
+        """Load the tokenizer and saved VPO weights once per warm container."""
+
+        import torch
+        from transformers import PreTrainedTokenizerFast
+
+        volume.reload()
+        if not CHECKPOINT_PATH.exists():
+            raise FileNotFoundError(f"missing VPO checkpoint: {CHECKPOINT_PATH}")
+
+        tokenizer = PreTrainedTokenizerFast.from_pretrained(TOKENIZER_PATH)
+        checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
+        model = build_model(tokenizer)
+        model.load_state_dict(checkpoint["model"])
+        model.eval()
+
+        self._torch = torch
+        self._tokenizer = tokenizer
+        self._model = model
+
+    def sample_stories(self, prompt: str) -> list[str]:
+        """Sample exactly three independent raw stories for comparison."""
+
+        encoded = self._tokenizer(format_prompt(prompt), return_tensors="pt")
+        input_ids = encoded["input_ids"].repeat(STORY_COUNT, 1)
+        attention_mask = encoded["attention_mask"].repeat(STORY_COUNT, 1)
+        prompt_length = input_ids.shape[1]
+        with self._torch.inference_mode():
+            sequences = self._model.generate(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                do_sample=True,
+                temperature=1.0,
+                top_p=1.0,
+                max_new_tokens=MAX_NEW_TOKENS,
+                pad_token_id=self._tokenizer.pad_token_id,
+                eos_token_id=self._tokenizer.eos_token_id,
+            )
+
+        stories: list[str] = []
+        for sequence in sequences:
+            token_ids = sequence[prompt_length:].tolist()
+            if self._tokenizer.eos_token_id in token_ids:
+                token_ids = token_ids[: token_ids.index(self._tokenizer.eos_token_id)]
+            stories.append(
+                " ".join(
+                    self._tokenizer.decode(token_ids, skip_special_tokens=True).split()
+                )
+            )
+        return stories
+
+    @modal.fastapi_endpoint(
+        method="POST",
+        label="tiny-vpo-stories",
+        docs=False,
+    )
+    def generate(self, request: dict[str, object]) -> dict[str, Any]:
+        """Generate and score three candidates for the unlisted playground."""
+
+        from fastapi import HTTPException
+
+        from english_story_vpo_core import english_story_reward_vector
+        from whoops_neologism_verifier import score_english_story
+
+        try:
+            prompt = parse_vpo_story_request(request)
+        except InvalidVpoStoryRequest as error:
+            raise HTTPException(status_code=422, detail=str(error)) from None
+
+        candidates = []
+        for story in self.sample_stories(prompt):
+            verifier_result = score_english_story(prompt, story)
+            vector = english_story_reward_vector(
+                verifier_result,
+                prompt=prompt,
+                completion=story,
+            )
+            candidates.append(make_candidate(story, verifier_result, vector))
+        return make_vpo_story_response(candidates)

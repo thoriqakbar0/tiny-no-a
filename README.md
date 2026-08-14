@@ -93,3 +93,23 @@ The brave design shapes each story around difficulty, one honest step, help, hop
 See `ENGLISH_POSITIVE_STORY.md` for training evidence, raw-model limitations, reasoning-token boundaries, costs, and a full example.
 
 Download `english-positive-story-model.zip` for the weights and local CPU runner.
+
+## VPO smoke test
+
+`english_story_vpo_train.py` applies a two-step Vector Policy Optimization update to the saved positive-story checkpoint.
+
+The corrected L4 smoke produced nonzero advantages, gradients, and parameter changes. Its matched 24-sample comparison moved from 23 to 24 strict passes, but its expected-best score fell by `0.000250`.
+
+This validates the training path. It does not establish that VPO improves the model.
+
+See `VPO_SMOKE.md` for the estimator, reward-saturation correction, controlled comparison, outputs, artifacts, runtime, and exact billing.
+
+## Full VPO run
+
+The approved 100-update L4 run improved held-out subject/theme coverage from `39.58%` to `70.83%`. Individual strict no-a story passes fell from `93.75%` to `87.5%`, while strict best-of-three stayed at `100%`.
+
+The run took 88.09 seconds and cost `$0.02289327`. Its checkpoint is stored at `runs/bpe-16k-english-positive-story-vpo/model.pt` in the `tinystories-token-compression` Modal Volume.
+
+`vpo_story_api.py` serves three raw candidates from those weights at `https://thoriqakbar0--tiny-vpo-stories.modal.run`. The unlisted `https://ta-0.com/vpo` page displays the selected story and all candidate scores.
+
+See `VPO_TRAINING.md` for the controlled metrics, tradeoff, cost, response contract, deployment bounds, and reproduction commands.
