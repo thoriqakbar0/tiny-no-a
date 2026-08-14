@@ -48,17 +48,26 @@ def test_request_parser_rejects_invalid_or_unbounded_work(payload: object) -> No
 def test_response_prefers_strict_theme_coverage_over_soft_reward() -> None:
     candidates = (
         make_candidate(
-            "first", verifier_result(strict=1, reward=0.9), vector(theme=0.5)
+            "one robot and one gift",
+            verifier_result(strict=1, reward=0.9),
+            vector(theme=0.5),
+            prompt="robot gift river",
         ),
         make_candidate(
-            "second", verifier_result(strict=1, reward=0.8), vector(theme=1.0)
+            "one robot and one gift by one river",
+            verifier_result(strict=1, reward=0.8),
+            vector(theme=1.0),
+            prompt="robot gift river",
         ),
         make_candidate(
-            "third", verifier_result(strict=0, reward=1.0), vector(theme=1.0)
+            "one robot and one gift by one river",
+            verifier_result(strict=0, reward=1.0),
+            vector(theme=1.0),
+            prompt="robot gift river",
         ),
     )
 
-    response = make_vpo_story_response(candidates)
+    response = make_vpo_story_response(candidates, prompt="robot gift river")
 
     assert response["selected_index"] == 1
     assert response["training_updates"] == 100
@@ -67,4 +76,39 @@ def test_response_prefers_strict_theme_coverage_over_soft_reward() -> None:
 
 def test_response_requires_exactly_three_candidates() -> None:
     with pytest.raises(ValueError, match="exactly three"):
-        make_vpo_story_response(())
+        make_vpo_story_response((), prompt="robot")
+
+
+def test_response_refuses_to_choose_when_every_candidate_misses_theme() -> None:
+    candidates = tuple(
+        make_candidate(
+            story,
+            verifier_result(strict=1, reward=1.0),
+            vector(theme=0.0),
+            prompt="cat",
+        )
+        for story in ("one dog", "one fish", "one friend")
+    )
+
+    response = make_vpo_story_response(candidates, prompt="cat")
+
+    assert response["selected_index"] is None
+    assert response["trace"]["selection_reason"] == (
+        "no candidate passed both the subject and language contracts"
+    )
+
+
+def test_cat_candidate_passes_theme_with_kitty() -> None:
+    candidate = make_candidate(
+        "once there lived one kitty. one kitty met one kitty.",
+        verifier_result(strict=1, reward=1.0),
+        vector(theme=0.0),
+        prompt="cat",
+    )
+
+    assert candidate["strict_pass"] is True
+    assert candidate["checks"] == {
+        "language_contract": True,
+        "theme_contract": True,
+    }
+    assert candidate["scores"]["subject_theme_coverage"] == 1.0

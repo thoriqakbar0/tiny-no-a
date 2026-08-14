@@ -2,6 +2,8 @@ import pytest
 
 from english_story_vpo_core import (
     english_story_reward_vector,
+    preferred_story_subject,
+    subject_theme_coverage,
     vpo_advantages,
 )
 
@@ -63,6 +65,28 @@ def test_subject_theme_coverage_gates_story_quality() -> None:
     assert vector[5] == pytest.approx(2 / 3)
     assert vector[2] == pytest.approx(2 / 3)
     assert vector[4] == pytest.approx(2 / 3)
+
+
+def test_cat_theme_uses_a_safe_semantic_substitute() -> None:
+    assert preferred_story_subject("one cat") == "kitty"
+    assert subject_theme_coverage("one cat", "one kitty felt joy.") == pytest.approx(
+        1 / 3
+    )
+    assert (
+        subject_theme_coverage("one cat", "one kitty met one kitty and kitty.") == 1.0
+    )
+    assert subject_theme_coverage("one cat", "one dog felt joy.") == 0.0
+
+
+def test_computer_theme_uses_the_trained_robot_substitute() -> None:
+    assert preferred_story_subject("computer") == "robot"
+    assert (
+        subject_theme_coverage(
+            "computer",
+            "one robot met one robot and one robot.",
+        )
+        == 1.0
+    )
 
 
 def test_diverse_rollout_beats_a_middling_duplicate_set() -> None:

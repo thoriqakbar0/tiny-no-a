@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
 import modal
 
+from english_story_vpo_core import preferred_story_subject
 from vpo_story_api_core import (
     InvalidVpoStoryRequest,
     make_candidate,
@@ -49,10 +51,19 @@ app = modal.App(APP_NAME)
 volume = modal.Volume.from_name(VOLUME_NAME)
 
 
-def format_prompt(prompt: str) -> str:
+def format_prompt(prompt: str, story_starter: str) -> str:
     """Format one user theme for the trained story model."""
 
-    return f"{SYSTEM_PROMPT}\nUser: {prompt}\nAssistant: "
+    return f"{SYSTEM_PROMPT}\nUser: {prompt}\nAssistant: {story_starter}"
+
+
+def story_starter_for_prompt(prompt: str) -> str:
+    """Seed one recognized subject so the tiny model cannot silently replace it."""
+
+    subject = preferred_story_subject(prompt)
+    return (
+        f"once there lived one {subject}. the {subject}" if subject is not None else ""
+    )
 
 
 def build_model(tokenizer: Any) -> Any:
@@ -106,7 +117,11 @@ class VpoStoryService:
     def sample_stories(self, prompt: str) -> list[str]:
         """Sample exactly three independent raw stories for comparison."""
 
-        encoded = self._tokenizer(format_prompt(prompt), return_tensors="pt")
+        story_starter = story_starter_for_prompt(prompt)
+        encoded = self._tokenizer(
+            format_prompt(prompt, story_starter),
+            return_tensors="pt",
+        )
         input_ids = encoded["input_ids"].repeat(STORY_COUNT, 1)
         attention_mask = encoded["attention_mask"].repeat(STORY_COUNT, 1)
         prompt_length = input_ids.shape[1]
@@ -127,20 +142,16 @@ class VpoStoryService:
             token_ids = sequence[prompt_length:].tolist()
             if self._tokenizer.eos_token_id in token_ids:
                 token_ids = token_ids[: token_ids.index(self._tokenizer.eos_token_id)]
+            continuation = " ".join(
+                self._tokenizer.decode(token_ids, skip_special_tokens=True).split()
+            )
             stories.append(
-                " ".join(
-                    self._tokenizer.decode(token_ids, skip_special_tokens=True).split()
-                )
+                " ".join(part for part in (story_starter, continuation) if part)
             )
         return stories
 
-    @modal.fastapi_endpoint(
-        method="POST",
-        label="tiny-vpo-stories",
-        docs=False,
-    )
-    def generate(self, request: dict[str, object]) -> dict[str, Any]:
-        """Generate and score three candidates for the unlisted playground."""
+    def _generate_response(self, request: dict[str, object]) -> dict[str, Any]:
+        """Generate the shared response for web and unpublished smoke boundaries."""
 
         from fastapi import HTTPException
 
@@ -160,5 +171,36 @@ class VpoStoryService:
                 prompt=prompt,
                 completion=story,
             )
-            candidates.append(make_candidate(story, verifier_result, vector))
-        return make_vpo_story_response(candidates)
+            candidates.append(
+                make_candidate(
+                    story,
+                    verifier_result,
+                    vector,
+                    prompt=prompt,
+                )
+            )
+        return make_vpo_story_response(candidates, prompt=prompt)
+
+    @modal.method()
+    def smoke_generate(self, request: dict[str, object]) -> dict[str, Any]:
+        """Exercise the unpublished container without opening another endpoint."""
+
+        return self._generate_response(request)
+
+    @modal.fastapi_endpoint(
+        method="POST",
+        label="tiny-vpo-stories",
+        docs=False,
+    )
+    def generate(self, request: dict[str, object]) -> dict[str, Any]:
+        """Generate and score three candidates for the unlisted playground."""
+
+        return self._generate_response(request)
+
+
+@app.local_entrypoint()
+def smoke(prompt: str = "cat") -> None:
+    """Run one unpublished endpoint build through the real Modal container."""
+
+    response = VpoStoryService().smoke_generate.remote({"prompt": prompt})
+    print(json.dumps(response, sort_keys=True))

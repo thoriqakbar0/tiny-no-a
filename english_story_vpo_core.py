@@ -25,8 +25,10 @@ CONTENT_CUES = frozenset(
         "bird",
         "book",
         "bridge",
+        "cat",
         "city",
         "coin",
+        "computer",
         "dog",
         "elf",
         "field",
@@ -58,8 +60,10 @@ PROMPT_CUE_ALIASES = {
     "birds": "bird",
     "books": "book",
     "bridges": "bridge",
+    "cats": "cat",
     "cities": "city",
     "coins": "coin",
+    "computers": "computer",
     "dogs": "dog",
     "elves": "elf",
     "fields": "field",
@@ -90,6 +94,18 @@ PROMPT_CUE_ALIASES = {
     "stones": "stone",
     "trees": "tree",
 }
+THEME_COMPLETION_TERMS = {
+    "cat": ("cat", "kitty"),
+    "computer": ("computer", "robot"),
+}
+THEME_GENERATION_TERMS = {
+    "cat": "kitty",
+    "computer": "robot",
+}
+THEME_REQUIRED_MENTIONS = {
+    "cat": 3,
+    "computer": 3,
+}
 
 
 @dataclass(frozen=True)
@@ -100,6 +116,62 @@ class VpoAdvantageResult:
     advantages: tuple[float, ...]
     group_mean: float
     group_std: float
+
+
+@dataclass(frozen=True)
+class PromptTheme:
+    """One recognized prompt concept and its semantic completion vocabulary."""
+
+    cue: str
+    completion_terms: tuple[str, ...]
+    generation_term: str
+    required_mentions: int
+
+
+def prompt_themes(prompt: str) -> tuple[PromptTheme, ...]:
+    """Extract recognized prompt concepts in their first-seen order."""
+
+    themes: list[PromptTheme] = []
+    seen: set[str] = set()
+    for word in re.findall(r"[a-z]+", prompt.casefold()):
+        cue = PROMPT_CUE_ALIASES.get(word, word)
+        if cue not in CONTENT_CUES or cue in seen:
+            continue
+        seen.add(cue)
+        themes.append(
+            PromptTheme(
+                cue=cue,
+                completion_terms=THEME_COMPLETION_TERMS.get(cue, (cue,)),
+                generation_term=THEME_GENERATION_TERMS.get(cue, cue),
+                required_mentions=THEME_REQUIRED_MENTIONS.get(cue, 1),
+            )
+        )
+    return tuple(themes)
+
+
+def subject_theme_coverage(prompt: str, completion: str) -> float:
+    """Return the fraction of recognized prompt concepts present in a completion."""
+
+    themes = prompt_themes(prompt)
+    if not themes:
+        return 0.0
+    completion_words = re.findall(r"[a-z]+", completion.casefold())
+    coverage = sum(
+        min(
+            sum(completion_words.count(term) for term in theme.completion_terms)
+            / theme.required_mentions,
+            1.0,
+        )
+        for theme in themes
+    )
+    return coverage / len(themes)
+
+
+def preferred_story_subject(prompt: str) -> str | None:
+    """Return one safe subject seed for the first recognized prompt concept."""
+
+    themes = prompt_themes(prompt)
+    return themes[0].generation_term if themes else None
 
 
 def _reward_score(verifier_result: Mapping[str, Any], name: str) -> float:
@@ -137,16 +209,7 @@ def english_story_reward_vector(
     )
     hard_gate = float(english_vocabulary == 1.0 and excludes_a_sound_family == 1.0)
     completion_words = re.findall(r"[a-z]+", completion.casefold())
-    prompt_words = {
-        PROMPT_CUE_ALIASES.get(word, word)
-        for word in re.findall(r"[a-z]+", prompt.casefold())
-    }
-    prompt_cues = prompt_words & CONTENT_CUES
-    subject_theme_coverage = (
-        sum(cue in completion_words for cue in prompt_cues) / len(prompt_cues)
-        if prompt_cues
-        else 0.0
-    )
+    theme_coverage = subject_theme_coverage(prompt, completion)
     normalized_completion = " ".join(completion.casefold().split())
     arc_checks = (
         normalized_completion.startswith("once "),
@@ -162,14 +225,14 @@ def english_story_reward_vector(
     lexical_diversity = (
         len(set(completion_words)) / len(completion_words) if completion_words else 0.0
     )
-    quality_gate = hard_gate * subject_theme_coverage
+    quality_gate = hard_gate * theme_coverage
     return (
         english_vocabulary,
         excludes_a_sound_family,
         quality_gate * _reward_score(verifier_result, "story_length"),
         quality_gate * _reward_score(verifier_result, "sentence_structure"),
         quality_gate * _reward_score(verifier_result, "positive_tone"),
-        hard_gate * subject_theme_coverage,
+        hard_gate * theme_coverage,
         quality_gate * complete_story_arc,
         quality_gate * lexical_diversity,
     )
