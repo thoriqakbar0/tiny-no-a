@@ -6,21 +6,18 @@ from math import isfinite
 from numbers import Real
 from typing import Any
 
-from english_story_vpo_core import prompt_themes, subject_theme_coverage
+from compositional_vpo_data import COMPOSITIONAL_ITEMS, COMPOSITIONAL_PLACES
+from english_story_vpo_core import COMPOSITIONAL_REWARD_DIMENSIONS, prompt_themes
+from wide_story_data import STORY_SUBJECTS
 
 MAX_PROMPT_CHARACTERS = 160
-MODEL_NAME = "tiny-no-a-story-wide-vpo-10.9m"
+MODEL_NAME = "tiny-no-a-story-compositional-vpo-v2-10.9m"
 SFT_MODEL_NAME = "tiny-no-a-story-wide-sft-10.9m"
-REWARD_NAMES = (
-    "english_vocabulary",
-    "excludes_a_sound_family",
-    "story_length",
-    "sentence_structure",
-    "positive_tone",
-    "subject_theme_coverage",
-    "complete_story_arc",
-    "lexical_diversity",
-)
+REWARD_NAMES = COMPOSITIONAL_REWARD_DIMENSIONS
+REQUIRED_PROMPT_DETAILS = 3
+SUPPORTED_SUBJECTS = frozenset(subject.cue for subject in STORY_SUBJECTS)
+SUPPORTED_OBJECTS = frozenset(COMPOSITIONAL_ITEMS)
+SUPPORTED_PLACES = frozenset(COMPOSITIONAL_PLACES)
 
 
 class InvalidVpoStoryRequest(ValueError):
@@ -48,6 +45,18 @@ def parse_vpo_story_request(payload: object) -> str:
         )
     if any(unicodedata.category(character).startswith("C") for character in prompt):
         raise InvalidVpoStoryRequest("prompt must not contain control characters")
+    themes = prompt_themes(prompt)
+    cues = {theme.cue for theme in themes}
+    categories_are_valid = (
+        len(themes) == REQUIRED_PROMPT_DETAILS
+        and len(cues & SUPPORTED_SUBJECTS) == 1
+        and len(cues & SUPPORTED_OBJECTS) == 1
+        and len(cues & SUPPORTED_PLACES) == 1
+    )
+    if not categories_are_valid:
+        raise InvalidVpoStoryRequest(
+            "prompt must contain one supported subject, one object, and one place"
+        )
     return prompt
 
 
@@ -83,8 +92,12 @@ def make_candidate(
         for name, value in zip(REWARD_NAMES, reward_vector, strict=True)
     }
     language_pass = _language_pass(verifier_result)
-    theme_coverage = subject_theme_coverage(prompt, story)
-    theme_pass = theme_coverage == 1.0
+    theme_scores = tuple(
+        scores[f"prompt_theme_{index}"]
+        for index in range(1, REQUIRED_PROMPT_DETAILS + 1)
+    )
+    theme_coverage = sum(theme_scores) / len(theme_scores)
+    theme_pass = all(score == 1.0 for score in theme_scores)
     scores["subject_theme_coverage"] = theme_coverage
     return {
         "story": story,
@@ -135,10 +148,12 @@ def make_vpo_story_response(
         else None
     )
     themes = prompt_themes(prompt)
-    if not themes:
-        selection_reason = "the verifier could not identify a supported subject"
+    if len(themes) != REQUIRED_PROMPT_DETAILS:
+        selection_reason = "the verifier needs exactly three supported details"
     elif selected_index is None:
-        selection_reason = "no candidate passed both the subject and language contracts"
+        selection_reason = (
+            "no candidate passed both the prompt-detail and language contracts"
+        )
     else:
         selection_reason = (
             f"candidate {selected_index + 1} passed both contracts and ranked highest"
@@ -147,7 +162,10 @@ def make_vpo_story_response(
         "model": model_name,
         "sft_updates": 1000,
         "training_updates": training_updates,
-        "supported_subjects": 24,
+        "required_prompt_details": REQUIRED_PROMPT_DETAILS,
+        "supported_objects": len(SUPPORTED_OBJECTS),
+        "supported_places": len(SUPPORTED_PLACES),
+        "supported_subjects": len(SUPPORTED_SUBJECTS),
         "selected_index": selected_index,
         "trace": {
             "prompt_themes": [

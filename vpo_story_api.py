@@ -24,10 +24,13 @@ SFT_CHECKPOINT_PATH = (
     VOLUME_PATH / "runs" / "bpe-16k-wide-subject-sft" / "model.pt"
 )
 VPO_CHECKPOINT_PATH = (
-    VOLUME_PATH / "runs" / "bpe-16k-wide-subject-vpo" / "model.pt"
+    VOLUME_PATH / "runs" / "bpe-16k-compositional-vpo" / "model.pt"
 )
 MAX_NEW_TOKENS = 80
 STORY_COUNT = 3
+CHAIN_CONTINUATION = (
+    "\nUser: Write a different story for the same input.\nAssistant: "
+)
 SYSTEM_PROMPT = (
     "Given any input, write a complete joyful story using only English words. "
     "End with hope, help, joy, friendship, or reunion. "
@@ -48,6 +51,7 @@ image = (
     .add_local_python_source(
         "english_story_data",
         "english_story_vpo_core",
+        "compositional_vpo_data",
         "vpo_story_api_core",
         "whoops_neologism_verifier",
         "wide_story_data",
@@ -82,7 +86,7 @@ def build_model(tokenizer: Any) -> Any:
     image=image,
     cpu=2.0,
     memory=4096,
-    timeout=60,
+    timeout=120,
     min_containers=0,
     max_containers=1,
     scaledown_window=60,
@@ -125,37 +129,51 @@ class VpoStoryService:
         self._models = models
 
     def sample_stories(self, model: Any, prompt: str, seed: int) -> list[str]:
-        """Sample exactly three independent raw stories for comparison."""
+        """Sample the three-story chain used by compositional VPO v2."""
 
         encoded = self._tokenizer(
             format_prompt(prompt),
             return_tensors="pt",
         )
-        input_ids = encoded["input_ids"].repeat(STORY_COUNT, 1)
-        attention_mask = encoded["attention_mask"].repeat(STORY_COUNT, 1)
-        prompt_length = input_ids.shape[1]
-        self._torch.manual_seed(seed)
-        with self._torch.inference_mode():
-            sequences = model.generate(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                do_sample=True,
-                temperature=1.0,
-                top_p=1.0,
-                max_new_tokens=MAX_NEW_TOKENS,
-                pad_token_id=self._tokenizer.pad_token_id,
-                eos_token_id=self._tokenizer.eos_token_id,
-            )
-
+        chain_token_ids = encoded["input_ids"][0].tolist()
+        continuation_ids = self._tokenizer.encode(
+            CHAIN_CONTINUATION,
+            add_special_tokens=False,
+        )
         stories: list[str] = []
-        for sequence in sequences:
-            token_ids = sequence[prompt_length:].tolist()
+        self._torch.manual_seed(seed)
+        for story_index in range(STORY_COUNT):
+            input_ids = self._torch.tensor([chain_token_ids], dtype=self._torch.long)
+            attention_mask = self._torch.ones_like(input_ids)
+            with self._torch.inference_mode():
+                sequence = model.generate(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    do_sample=True,
+                    temperature=1.0,
+                    top_p=1.0,
+                    max_new_tokens=MAX_NEW_TOKENS,
+                    pad_token_id=self._tokenizer.pad_token_id,
+                    eos_token_id=self._tokenizer.eos_token_id,
+                )[0]
+
+            token_ids = sequence[len(chain_token_ids) :].tolist()
             if self._tokenizer.eos_token_id in token_ids:
-                token_ids = token_ids[: token_ids.index(self._tokenizer.eos_token_id)]
+                stop = token_ids.index(self._tokenizer.eos_token_id)
+                sampled_ids = token_ids[: stop + 1]
+                story_ids = token_ids[:stop]
+            else:
+                sampled_ids = token_ids
+                story_ids = token_ids
+                while story_ids and story_ids[-1] == self._tokenizer.pad_token_id:
+                    story_ids.pop()
             continuation = " ".join(
-                self._tokenizer.decode(token_ids, skip_special_tokens=True).split()
+                self._tokenizer.decode(story_ids, skip_special_tokens=True).split()
             )
             stories.append(continuation)
+            chain_token_ids.extend(sampled_ids)
+            if story_index + 1 < STORY_COUNT:
+                chain_token_ids.extend(continuation_ids)
         return stories
 
     def _generate_response(self, request: dict[str, object]) -> dict[str, Any]:
@@ -163,7 +181,7 @@ class VpoStoryService:
 
         from fastapi import HTTPException
 
-        from english_story_vpo_core import english_story_reward_vector
+        from english_story_vpo_core import compositional_story_reward_vector
         from whoops_neologism_verifier import score_english_story
 
         try:
@@ -175,7 +193,7 @@ class VpoStoryService:
             candidates = []
             for story in self.sample_stories(model, prompt, seed):
                 verifier_result = score_english_story(prompt, story)
-                vector = english_story_reward_vector(
+                vector = compositional_story_reward_vector(
                     verifier_result,
                     prompt=prompt,
                     completion=story,
@@ -221,7 +239,7 @@ class VpoStoryService:
 
 
 @app.local_entrypoint()
-def smoke(prompt: str = "cat") -> None:
+def smoke(prompt: str = "cat, puzzle, moon") -> None:
     """Run one unpublished endpoint build through the real Modal container."""
 
     response = VpoStoryService().smoke_generate.remote({"prompt": prompt})

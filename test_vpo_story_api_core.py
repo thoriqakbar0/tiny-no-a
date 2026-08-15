@@ -27,7 +27,10 @@ def vector(
 
 
 def test_request_parser_trims_one_bounded_prompt() -> None:
-    assert parse_vpo_story_request({"prompt": "  one bird  "}) == "one bird"
+    assert (
+        parse_vpo_story_request({"prompt": "  one bird, one puzzle, the moon  "})
+        == "one bird, one puzzle, the moon"
+    )
 
 
 @pytest.mark.parametrize(
@@ -38,8 +41,14 @@ def test_request_parser_trims_one_bounded_prompt() -> None:
         {"prompt": ""},
         {"prompt": 12},
         {"prompt": "line\nsecond"},
+        {"prompt": "cat"},
+        {"prompt": "cat puzzle"},
+        {"prompt": "cat puzzle moon friend"},
+        {"prompt": "cat dog moon"},
+        {"prompt": "cat puzzle drum"},
+        {"prompt": "cat moon roof"},
         {"prompt": "x" * (MAX_PROMPT_CHARACTERS + 1)},
-        {"prompt": "one bird", "temperature": 9},
+        {"prompt": "bird puzzle moon", "temperature": 9},
     ),
 )
 def test_request_parser_rejects_invalid_or_unbounded_work(payload: object) -> None:
@@ -74,6 +83,7 @@ def test_response_prefers_strict_theme_coverage_over_soft_reward() -> None:
     assert response["selected_index"] == 1
     assert response["sft_updates"] == 1000
     assert response["training_updates"] == 100
+    assert response["required_prompt_details"] == 3
     assert response["supported_subjects"] == 24
     assert len(response["candidates"]) == 3
 
@@ -89,7 +99,7 @@ def test_comparison_attaches_a_zero_vpo_update_sft_result() -> None:
             story,
             verifier_result(strict=1, reward=1.0),
             vector(theme=1.0),
-            prompt="cat",
+            prompt="cat puzzle moon",
         )
         for story in (
             "one kitty met one kitty and one kitty",
@@ -99,11 +109,11 @@ def test_comparison_attaches_a_zero_vpo_update_sft_result() -> None:
     )
     sft = make_vpo_story_response(
         candidates,
-        prompt="cat",
+        prompt="cat puzzle moon",
         model_name=SFT_MODEL_NAME,
         training_updates=0,
     )
-    vpo = make_vpo_story_response(candidates, prompt="cat")
+    vpo = make_vpo_story_response(candidates, prompt="cat puzzle moon")
 
     response = add_sft_baseline(vpo, sft)
 
@@ -118,25 +128,25 @@ def test_response_refuses_to_choose_when_every_candidate_misses_theme() -> None:
             story,
             verifier_result(strict=1, reward=1.0),
             vector(theme=0.0),
-            prompt="cat",
+            prompt="cat puzzle moon",
         )
         for story in ("one dog", "one fish", "one friend")
     )
 
-    response = make_vpo_story_response(candidates, prompt="cat")
+    response = make_vpo_story_response(candidates, prompt="cat puzzle moon")
 
     assert response["selected_index"] is None
     assert response["trace"]["selection_reason"] == (
-        "no candidate passed both the subject and language contracts"
+        "no candidate passed both the prompt-detail and language contracts"
     )
 
 
-def test_cat_candidate_passes_theme_with_kitty() -> None:
+def test_candidate_requires_all_three_compositional_theme_scores() -> None:
     candidate = make_candidate(
         "once there lived one kitty. one kitty met one kitty.",
         verifier_result(strict=1, reward=1.0),
-        vector(theme=0.0),
-        prompt="cat",
+        vector(theme=1.0),
+        prompt="cat puzzle moon",
     )
 
     assert candidate["strict_pass"] is True
