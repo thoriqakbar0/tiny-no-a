@@ -10,6 +10,7 @@ from english_story_vpo_core import prompt_themes, subject_theme_coverage
 
 MAX_PROMPT_CHARACTERS = 160
 MODEL_NAME = "tiny-no-a-story-wide-vpo-10.9m"
+SFT_MODEL_NAME = "tiny-no-a-story-wide-sft-10.9m"
 REWARD_NAMES = (
     "english_vocabulary",
     "excludes_a_sound_family",
@@ -116,6 +117,8 @@ def make_vpo_story_response(
     candidates: Sequence[Mapping[str, Any]],
     *,
     prompt: str,
+    model_name: str = MODEL_NAME,
+    training_updates: int = 100,
 ) -> dict[str, Any]:
     """Return three raw candidates and the strongest bounded selection."""
 
@@ -141,9 +144,9 @@ def make_vpo_story_response(
             f"candidate {selected_index + 1} passed both contracts and ranked highest"
         )
     return {
-        "model": MODEL_NAME,
+        "model": model_name,
         "sft_updates": 1000,
-        "training_updates": 100,
+        "training_updates": training_updates,
         "supported_subjects": 24,
         "selected_index": selected_index,
         "trace": {
@@ -160,3 +163,12 @@ def make_vpo_story_response(
         },
         "candidates": [dict(candidate) for candidate in candidates],
     }
+
+
+def add_sft_baseline(
+    vpo_response: Mapping[str, Any],
+    sft_response: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Attach the matched SFT result without changing existing VPO fields."""
+
+    return {**vpo_response, "sft_baseline": dict(sft_response)}

@@ -125,3 +125,5 @@ Another 100 VPO updates did not materially improve those results. The experiment
 See `WIDE_RETRAINING.md` for the full controlled comparison, cost, raw example, reproduction commands, and artifact paths.
 
 Download `wide-vpo-story-model/` for portable `safetensors` weights and a prompt-to-story CPU runner.
+
+The live `/vpo` playground now runs the widened SFT and VPO checkpoints with the same prompt and sampling seed. It shows their verifier-selected stories side by side.

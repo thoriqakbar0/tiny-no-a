@@ -4,7 +4,9 @@ import pytest
 
 from vpo_story_api_core import (
     MAX_PROMPT_CHARACTERS,
+    SFT_MODEL_NAME,
     InvalidVpoStoryRequest,
+    add_sft_baseline,
     make_candidate,
     make_vpo_story_response,
     parse_vpo_story_request,
@@ -79,6 +81,35 @@ def test_response_prefers_strict_theme_coverage_over_soft_reward() -> None:
 def test_response_requires_exactly_three_candidates() -> None:
     with pytest.raises(ValueError, match="exactly three"):
         make_vpo_story_response((), prompt="robot")
+
+
+def test_comparison_attaches_a_zero_vpo_update_sft_result() -> None:
+    candidates = tuple(
+        make_candidate(
+            story,
+            verifier_result(strict=1, reward=1.0),
+            vector(theme=1.0),
+            prompt="cat",
+        )
+        for story in (
+            "one kitty met one kitty and one kitty",
+            "one kitty helped one kitty and one kitty",
+            "one kitty loved one kitty and one kitty",
+        )
+    )
+    sft = make_vpo_story_response(
+        candidates,
+        prompt="cat",
+        model_name=SFT_MODEL_NAME,
+        training_updates=0,
+    )
+    vpo = make_vpo_story_response(candidates, prompt="cat")
+
+    response = add_sft_baseline(vpo, sft)
+
+    assert response["model"] != response["sft_baseline"]["model"]
+    assert response["training_updates"] == 100
+    assert response["sft_baseline"]["training_updates"] == 0
 
 
 def test_response_refuses_to_choose_when_every_candidate_misses_theme() -> None:

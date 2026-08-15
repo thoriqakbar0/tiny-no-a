@@ -84,3 +84,9 @@ runs/bpe-16k-wide-subject-vpo/
 ```
 
 `wide-vpo-story-model/` contains portable `safetensors` weights and a local text runner.
+
+## Live comparison
+
+The Modal service loads the widened SFT and VPO checkpoints in one CPU container. For each request, both models receive the same prompt and sampling seed. Each model produces three raw stories, and each result passes through the same verifier and selection policy.
+
+The response keeps the VPO result at the original top-level fields. Its `sft_baseline` field contains the matched SFT result. This preserves the earlier response contract while adding the controlled comparison.

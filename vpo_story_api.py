@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import json
+import secrets
 from pathlib import Path
 from typing import Any
 
 import modal
 
 from vpo_story_api_core import (
+    SFT_MODEL_NAME,
     InvalidVpoStoryRequest,
+    add_sft_baseline,
     make_candidate,
     make_vpo_story_response,
     parse_vpo_story_request,
@@ -17,7 +20,10 @@ APP_NAME = "tinystories-vpo-story-api"
 VOLUME_NAME = "tinystories-token-compression"
 VOLUME_PATH = Path("/compression")
 TOKENIZER_PATH = VOLUME_PATH / "tokenizers" / "bpe-16k"
-CHECKPOINT_PATH = (
+SFT_CHECKPOINT_PATH = (
+    VOLUME_PATH / "runs" / "bpe-16k-wide-subject-sft" / "model.pt"
+)
+VPO_CHECKPOINT_PATH = (
     VOLUME_PATH / "runs" / "bpe-16k-wide-subject-vpo" / "model.pt"
 )
 MAX_NEW_TOKENS = 80
@@ -83,30 +89,42 @@ def build_model(tokenizer: Any) -> Any:
     volumes={VOLUME_PATH: volume},
 )
 class VpoStoryService:
-    """Serve three raw VPO candidates from one bounded CPU container."""
+    """Serve matched raw SFT and VPO candidates from one CPU container."""
 
     @modal.enter()
     def load_model(self) -> None:
-        """Load the tokenizer and saved VPO weights once per warm container."""
+        """Load the tokenizer and both saved policies once per warm container."""
 
         import torch
         from transformers import PreTrainedTokenizerFast
 
         volume.reload()
-        if not CHECKPOINT_PATH.exists():
-            raise FileNotFoundError(f"missing VPO checkpoint: {CHECKPOINT_PATH}")
+        checkpoint_paths = {
+            "sft": SFT_CHECKPOINT_PATH,
+            "vpo": VPO_CHECKPOINT_PATH,
+        }
+        for checkpoint_path in checkpoint_paths.values():
+            if not checkpoint_path.exists():
+                raise FileNotFoundError(f"missing checkpoint: {checkpoint_path}")
 
         tokenizer = PreTrainedTokenizerFast.from_pretrained(TOKENIZER_PATH)
-        checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
-        model = build_model(tokenizer)
-        model.load_state_dict(checkpoint["model"])
-        model.eval()
+        models = {}
+        for variant, checkpoint_path in checkpoint_paths.items():
+            checkpoint = torch.load(
+                checkpoint_path,
+                map_location="cpu",
+                weights_only=False,
+            )
+            model = build_model(tokenizer)
+            model.load_state_dict(checkpoint["model"])
+            model.eval()
+            models[variant] = model
 
         self._torch = torch
         self._tokenizer = tokenizer
-        self._model = model
+        self._models = models
 
-    def sample_stories(self, prompt: str) -> list[str]:
+    def sample_stories(self, model: Any, prompt: str, seed: int) -> list[str]:
         """Sample exactly three independent raw stories for comparison."""
 
         encoded = self._tokenizer(
@@ -116,8 +134,9 @@ class VpoStoryService:
         input_ids = encoded["input_ids"].repeat(STORY_COUNT, 1)
         attention_mask = encoded["attention_mask"].repeat(STORY_COUNT, 1)
         prompt_length = input_ids.shape[1]
+        self._torch.manual_seed(seed)
         with self._torch.inference_mode():
-            sequences = self._model.generate(
+            sequences = model.generate(
                 input_ids=input_ids,
                 attention_mask=attention_mask,
                 do_sample=True,
@@ -152,23 +171,37 @@ class VpoStoryService:
         except InvalidVpoStoryRequest as error:
             raise HTTPException(status_code=422, detail=str(error)) from None
 
-        candidates = []
-        for story in self.sample_stories(prompt):
-            verifier_result = score_english_story(prompt, story)
-            vector = english_story_reward_vector(
-                verifier_result,
-                prompt=prompt,
-                completion=story,
-            )
-            candidates.append(
-                make_candidate(
-                    story,
+        def score_candidates(model: Any, seed: int) -> list[dict[str, Any]]:
+            candidates = []
+            for story in self.sample_stories(model, prompt, seed):
+                verifier_result = score_english_story(prompt, story)
+                vector = english_story_reward_vector(
                     verifier_result,
-                    vector,
                     prompt=prompt,
+                    completion=story,
                 )
-            )
-        return make_vpo_story_response(candidates, prompt=prompt)
+                candidates.append(
+                    make_candidate(
+                        story,
+                        verifier_result,
+                        vector,
+                        prompt=prompt,
+                    )
+                )
+            return candidates
+
+        sampling_seed = secrets.randbits(63)
+        sft_response = make_vpo_story_response(
+            score_candidates(self._models["sft"], sampling_seed),
+            prompt=prompt,
+            model_name=SFT_MODEL_NAME,
+            training_updates=0,
+        )
+        vpo_response = make_vpo_story_response(
+            score_candidates(self._models["vpo"], sampling_seed),
+            prompt=prompt,
+        )
+        return add_sft_baseline(vpo_response, sft_response)
 
     @modal.method()
     def smoke_generate(self, request: dict[str, object]) -> dict[str, Any]:
