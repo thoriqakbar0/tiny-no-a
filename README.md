@@ -127,3 +127,11 @@ See `WIDE_RETRAINING.md` for the full controlled comparison, cost, raw example, 
 Download `wide-vpo-story-model/` for portable `safetensors` weights and a prompt-to-story CPU runner.
 
 The live `/vpo` playground now runs the widened SFT and VPO checkpoints with the same prompt and sampling seed. It shows their verifier-selected stories side by side.
+
+## VPO v2 smoke
+
+The first widened VPO run used independent story samples and an almost-saturated single-subject reward. VPO v2 now produces three stories in one autoregressive chain and scores one subject, one item, and one place independently.
+
+The two-update L4 smoke passed its optimization-signal gate. Both steps had nonzero advantages and gradients. Reward-space diversity rose from `1.659718` to `1.781719`, while best@12 stayed flat. This proves the harder training path has signal; it does not prove improvement after training.
+
+See `VPO_V2.md` for the design, exact smoke metrics, cost, artifacts, test command, and full-run boundary.

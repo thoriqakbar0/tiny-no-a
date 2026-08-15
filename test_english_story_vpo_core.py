@@ -1,8 +1,11 @@
 import pytest
 
 from english_story_vpo_core import (
+    compositional_story_reward_vector,
     english_story_reward_vector,
+    mean_pairwise_reward_l1,
     preferred_story_subject,
+    prompt_theme_scores,
     subject_theme_coverage,
     vpo_advantages,
 )
@@ -128,3 +131,39 @@ def test_story_vector_rejects_malformed_verifier_results() -> None:
             prompt="Tell a story.",
             completion="one story.",
         )
+
+
+def test_compositional_vector_keeps_prompt_details_independent() -> None:
+    prompt = "tell a hopeful story with cat, one puzzle, and the moon"
+    completion = (
+        "once there lived one kitty on the moon. the kitty felt low but kept hope. "
+        "one friend met the kitty. the friend used one rope. the kitty felt joy. "
+        "both went home together."
+    )
+
+    vector = compositional_story_reward_vector(
+        verifier_result(),
+        prompt=prompt,
+        completion=completion,
+    )
+
+    assert prompt_theme_scores(prompt, completion) == (1.0, 0.0, 1.0)
+    assert vector[2:5] == (1.0, 0.0, 1.0)
+    assert vector[5] == 1.0
+
+
+def test_compositional_vector_requires_three_prompt_details() -> None:
+    with pytest.raises(ValueError, match="exactly three"):
+        compositional_story_reward_vector(
+            verifier_result(),
+            prompt="cat",
+            completion="once there lived one kitty.",
+        )
+
+
+def test_reward_space_diversity_uses_mean_pairwise_l1() -> None:
+    assert mean_pairwise_reward_l1(((1.0, 0.0), (0.0, 1.0))) == 2.0
+    assert mean_pairwise_reward_l1(((1.0, 0.0),)) == 0.0
+
+    with pytest.raises(ValueError, match="rectangular"):
+        mean_pairwise_reward_l1(((1.0, 0.0), (1.0,)))

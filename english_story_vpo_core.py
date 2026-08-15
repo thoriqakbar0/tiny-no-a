@@ -8,7 +8,7 @@ from numbers import Real
 from random import Random
 from typing import Any
 
-from wide_story_data import STORY_SUBJECTS
+from wide_story_data import STORY_SUBJECTS, WIDE_ITEMS, WIDE_PLACES, WIDE_TOOLS
 
 REWARD_DIMENSIONS = (
     "english_vocabulary",
@@ -18,6 +18,16 @@ REWARD_DIMENSIONS = (
     "positive_tone",
     "subject_theme_coverage",
     "complete_story_arc",
+    "lexical_diversity",
+)
+COMPOSITIONAL_REWARD_DIMENSIONS = (
+    "english_vocabulary",
+    "excludes_a_sound_family",
+    "prompt_theme_1",
+    "prompt_theme_2",
+    "prompt_theme_3",
+    "complete_story_arc",
+    "positive_tone",
     "lexical_diversity",
 )
 CONTENT_CUES = frozenset(
@@ -55,7 +65,14 @@ CONTENT_CUES = frozenset(
         "tree",
         "woods",
     }
-) | frozenset(subject.cue for subject in STORY_SUBJECTS)
+) | frozenset(
+    (
+        *(subject.cue for subject in STORY_SUBJECTS),
+        *WIDE_ITEMS,
+        *WIDE_PLACES,
+        *WIDE_TOOLS,
+    )
+)
 PROMPT_CUE_ALIASES = {
     "bees": "bee",
     "bells": "bell",
@@ -96,10 +113,11 @@ PROMPT_CUE_ALIASES = {
     "stones": "stone",
     "trees": "tree",
 } | {alias: subject.cue for subject in STORY_SUBJECTS for alias in subject.aliases}
-THEME_COMPLETION_TERMS = {
+THEME_COMPLETION_TERMS = {cue: (cue,) for cue in CONTENT_CUES} | {
     subject.cue: tuple(dict.fromkeys((subject.cue, subject.story_word)))
     for subject in STORY_SUBJECTS
 }
+THEME_COMPLETION_TERMS["woods"] = ("woods", "forest")
 THEME_GENERATION_TERMS = {subject.cue: subject.story_word for subject in STORY_SUBJECTS}
 THEME_REQUIRED_MENTIONS = {subject.cue: 3 for subject in STORY_SUBJECTS}
 
@@ -145,14 +163,14 @@ def prompt_themes(prompt: str) -> tuple[PromptTheme, ...]:
     return tuple(themes)
 
 
-def subject_theme_coverage(prompt: str, completion: str) -> float:
-    """Return the fraction of recognized prompt concepts present in a completion."""
+def prompt_theme_scores(prompt: str, completion: str) -> tuple[float, ...]:
+    """Return one continuous completion score per recognized prompt concept."""
 
     themes = prompt_themes(prompt)
     if not themes:
-        return 0.0
+        return ()
     completion_words = re.findall(r"[a-z]+", completion.casefold())
-    coverage = sum(
+    return tuple(
         min(
             sum(completion_words.count(term) for term in theme.completion_terms)
             / theme.required_mentions,
@@ -160,7 +178,13 @@ def subject_theme_coverage(prompt: str, completion: str) -> float:
         )
         for theme in themes
     )
-    return coverage / len(themes)
+
+
+def subject_theme_coverage(prompt: str, completion: str) -> float:
+    """Return the mean coverage of recognized prompt concepts."""
+
+    scores = prompt_theme_scores(prompt, completion)
+    return sum(scores) / len(scores) if scores else 0.0
 
 
 def preferred_story_subject(prompt: str) -> str | None:
@@ -186,6 +210,26 @@ def _reward_score(verifier_result: Mapping[str, Any], name: str) -> float:
     return parsed
 
 
+def _story_arc_score(completion: str) -> float:
+    normalized_completion = " ".join(completion.casefold().split())
+    checks = (
+        normalized_completion.startswith("once "),
+        len(re.findall(r"[.!?]", normalized_completion)) >= 6,
+        "felt low" in normalized_completion,
+        "kept hope" in normalized_completion,
+        " met " in normalized_completion,
+        " used " in normalized_completion,
+        "felt joy" in normalized_completion,
+        normalized_completion.endswith("home together."),
+    )
+    return sum(checks) / len(checks)
+
+
+def _lexical_diversity(completion: str) -> float:
+    words = re.findall(r"[a-z]+", completion.casefold())
+    return len(set(words)) / len(words) if words else 0.0
+
+
 def english_story_reward_vector(
     verifier_result: Mapping[str, Any],
     *,
@@ -204,23 +248,9 @@ def english_story_reward_vector(
         "excludes_a_sound_family",
     )
     hard_gate = float(english_vocabulary == 1.0 and excludes_a_sound_family == 1.0)
-    completion_words = re.findall(r"[a-z]+", completion.casefold())
     theme_coverage = subject_theme_coverage(prompt, completion)
-    normalized_completion = " ".join(completion.casefold().split())
-    arc_checks = (
-        normalized_completion.startswith("once "),
-        len(re.findall(r"[.!?]", normalized_completion)) >= 6,
-        "felt low" in normalized_completion,
-        "kept hope" in normalized_completion,
-        " met " in normalized_completion,
-        " used " in normalized_completion,
-        "felt joy" in normalized_completion,
-        normalized_completion.endswith("home together."),
-    )
-    complete_story_arc = sum(arc_checks) / len(arc_checks)
-    lexical_diversity = (
-        len(set(completion_words)) / len(completion_words) if completion_words else 0.0
-    )
+    complete_story_arc = _story_arc_score(completion)
+    lexical_diversity = _lexical_diversity(completion)
     quality_gate = hard_gate * theme_coverage
     return (
         english_vocabulary,
@@ -232,6 +262,54 @@ def english_story_reward_vector(
         quality_gate * complete_story_arc,
         quality_gate * lexical_diversity,
     )
+
+
+def compositional_story_reward_vector(
+    verifier_result: Mapping[str, Any],
+    *,
+    prompt: str,
+    completion: str,
+) -> tuple[float, ...]:
+    """Build the independent reward axes used by the harder VPO profile.
+
+    This vector does not gate one soft objective behind another. VPO needs
+    visible trade-offs between candidates. The deployment selector can still
+    require every hard rule after generation.
+    """
+
+    theme_scores = prompt_theme_scores(prompt, completion)
+    if len(theme_scores) != 3:
+        raise ValueError(
+            "compositional VPO prompts must contain exactly three recognized themes"
+        )
+    return (
+        _reward_score(verifier_result, "english_vocabulary"),
+        _reward_score(verifier_result, "excludes_a_sound_family"),
+        *theme_scores,
+        _story_arc_score(completion),
+        _reward_score(verifier_result, "positive_tone"),
+        _lexical_diversity(completion),
+    )
+
+
+def mean_pairwise_reward_l1(vectors: Sequence[Sequence[float]]) -> float:
+    """Return mean pairwise L1 distance in reward space."""
+
+    parsed = tuple(tuple(float(value) for value in vector) for vector in vectors)
+    if len(parsed) < 2:
+        return 0.0
+    dimensions = len(parsed[0])
+    if dimensions == 0 or any(len(vector) != dimensions for vector in parsed):
+        raise ValueError("reward vectors must be non-empty and rectangular")
+    distances = tuple(
+        sum(
+            abs(left_value - right_value)
+            for left_value, right_value in zip(left, right, strict=True)
+        )
+        for left_index, left in enumerate(parsed)
+        for right in parsed[left_index + 1 :]
+    )
+    return sum(distances) / len(distances)
 
 
 def _parse_score_sets(
