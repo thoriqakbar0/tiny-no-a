@@ -53,10 +53,10 @@ The detail and story-quality scores are not gated behind one another. VPO needs 
 - Sampled stories: 48
 - Source: 1,000-update widened SFT checkpoint
 - Output: `runs/bpe-16k-compositional-vpo-smoke/`
-- Total recorded cost: `$0.01049432`
-  - L4: `$0.00977783`
-  - CPU: `$0.00060769`
-  - Memory: `$0.00010880`
+- Final recorded cost: `$0.01188730`
+  - L4: `$0.01111132`
+  - CPU: `$0.00064431`
+  - Memory: `$0.00013167`
 
 The smoke gate passed:
 
@@ -111,10 +111,38 @@ Run the bounded smoke again:
 modal run english_story_vpo_train.py --profile v2 --steps 2
 ```
 
-The full 100-update command is intentionally separate:
+## Full 100-update result
+
+- Modal run: `ap-d66C5DRlOBuF505LUdHgLD`
+- L4 function runtime: 301.02 seconds
+- Updates: 100
+- Sampled training stories: 2,400
+- Held-out evaluation stories per policy: 144
+- Parameter delta L2: 0.029561
+- Output: `runs/bpe-16k-compositional-vpo/`
+- Total recorded cost: `$0.06597121`
+  - L4: `$0.06133334`
+  - CPU: `$0.00367712`
+  - Memory: `$0.00096075`
+
+The optimizer kept useful signal through the run. Ninety-nine of 100 updates had nonzero advantages, every update had a nonzero gradient, and mean rollout-group reward standard deviation was `0.049728`.
+
+| Metric | SFT baseline | VPO v2 | Change |
+| --- | ---: | ---: | ---: |
+| Strict single-story pass | 57.64% | 55.56% | -2.08 points |
+| Strict best-of-three | 100% | 97.92% | -2.08 points |
+| All three prompt details | 0% | 0% | 0 |
+| Mean VPO expected-best | 0.717759 | 0.721501 | +0.003742 |
+| Reward-space diversity L1 | 1.777728 | 1.812602 | +0.034875 |
+| Uniform best@1 | 0.725874 | 0.729167 | +0.003293 |
+| Uniform best@12 | 0.730142 | 0.740155 | +0.010013 |
+
+VPO v2 achieved its search objective: larger candidate pools found better reward trade-offs and occupied more reward space. It did not solve compositional prompt following, and it slightly reduced strict language reliability. The result is positive for best@k search and negative for the all-rules-at-once product contract.
+
+Reproduce the full run:
 
 ```bash
 modal run english_story_vpo_train.py --profile v2 --steps 100
 ```
 
-Do not describe the full run as successful until its held-out best@k, detail coverage, language compliance, and diversity results exist.
+Do not describe this as a universal model improvement. The result is specific to 12 held-out prompts, 144 samples per policy, and the recorded eight-dimensional reward vector.
