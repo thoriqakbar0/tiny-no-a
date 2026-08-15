@@ -9,7 +9,7 @@ from typing import Any
 from english_story_vpo_core import prompt_themes, subject_theme_coverage
 
 MAX_PROMPT_CHARACTERS = 160
-MODEL_NAME = "tiny-no-a-story-vpo-10.9m"
+MODEL_NAME = "tiny-no-a-story-wide-vpo-10.9m"
 REWARD_NAMES = (
     "english_vocabulary",
     "excludes_a_sound_family",
@@ -142,7 +142,9 @@ def make_vpo_story_response(
         )
     return {
         "model": MODEL_NAME,
+        "sft_updates": 1000,
         "training_updates": 100,
+        "supported_subjects": 24,
         "selected_index": selected_index,
         "trace": {
             "prompt_themes": [

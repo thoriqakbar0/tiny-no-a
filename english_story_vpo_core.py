@@ -8,6 +8,8 @@ from numbers import Real
 from random import Random
 from typing import Any
 
+from wide_story_data import STORY_SUBJECTS
+
 REWARD_DIMENSIONS = (
     "english_vocabulary",
     "excludes_a_sound_family",
@@ -53,7 +55,7 @@ CONTENT_CUES = frozenset(
         "tree",
         "woods",
     }
-)
+) | frozenset(subject.cue for subject in STORY_SUBJECTS)
 PROMPT_CUE_ALIASES = {
     "bees": "bee",
     "bells": "bell",
@@ -93,19 +95,13 @@ PROMPT_CUE_ALIASES = {
     "ships": "ship",
     "stones": "stone",
     "trees": "tree",
-}
+} | {alias: subject.cue for subject in STORY_SUBJECTS for alias in subject.aliases}
 THEME_COMPLETION_TERMS = {
-    "cat": ("cat", "kitty"),
-    "computer": ("computer", "robot"),
+    subject.cue: tuple(dict.fromkeys((subject.cue, subject.story_word)))
+    for subject in STORY_SUBJECTS
 }
-THEME_GENERATION_TERMS = {
-    "cat": "kitty",
-    "computer": "robot",
-}
-THEME_REQUIRED_MENTIONS = {
-    "cat": 3,
-    "computer": 3,
-}
+THEME_GENERATION_TERMS = {subject.cue: subject.story_word for subject in STORY_SUBJECTS}
+THEME_REQUIRED_MENTIONS = {subject.cue: 3 for subject in STORY_SUBJECTS}
 
 
 @dataclass(frozen=True)

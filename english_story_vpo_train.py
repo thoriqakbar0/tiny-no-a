@@ -15,6 +15,7 @@ from english_story_vpo_core import (
     english_story_reward_vector,
     vpo_advantages,
 )
+from wide_story_data import WIDE_EVALUATION_PROMPTS, WIDE_TRAINING_PROMPTS
 
 APP_NAME = "tinystories-english-vpo"
 VOLUME_NAME = "tinystories-token-compression"
@@ -25,6 +26,14 @@ SOURCE_CHECKPOINT_PATH = (
 )
 SMOKE_OUTPUT_PATH = VOLUME_PATH / "runs" / "bpe-16k-english-positive-story-vpo-smoke"
 FULL_OUTPUT_PATH = VOLUME_PATH / "runs" / "bpe-16k-english-positive-story-vpo"
+WIDE_SMOKE_SOURCE_CHECKPOINT_PATH = (
+    VOLUME_PATH / "runs" / "bpe-16k-wide-subject-sft-smoke" / "model.pt"
+)
+WIDE_FULL_SOURCE_CHECKPOINT_PATH = (
+    VOLUME_PATH / "runs" / "bpe-16k-wide-subject-sft" / "model.pt"
+)
+WIDE_SMOKE_OUTPUT_PATH = VOLUME_PATH / "runs" / "bpe-16k-wide-subject-vpo-smoke"
+WIDE_FULL_OUTPUT_PATH = VOLUME_PATH / "runs" / "bpe-16k-wide-subject-vpo"
 SEED = 20260814
 SMOKE_STEPS = 2
 FULL_STEPS = 100
@@ -73,8 +82,10 @@ image = (
         "wordfreq==3.1.1",
     )
     .add_local_python_source(
+        "english_story_data",
         "english_story_vpo_core",
         "whoops_neologism_verifier",
+        "wide_story_data",
     )
 )
 
@@ -261,7 +272,12 @@ def reward_dimension_means(score_sets: list[list[list[float]]]) -> dict[str, flo
     }
 
 
-def evaluate_policy(model: Any, tokenizer: Any, torch: Any) -> dict[str, Any]:
+def evaluate_policy(
+    model: Any,
+    tokenizer: Any,
+    torch: Any,
+    prompts: tuple[str, ...] = EVALUATION_PROMPTS,
+) -> dict[str, Any]:
     all_responses: list[str] = []
     all_verifier_results: list[dict[str, Any]] = []
     all_score_sets: list[list[list[float]]] = []
@@ -270,7 +286,7 @@ def evaluate_policy(model: Any, tokenizer: Any, torch: Any) -> dict[str, Any]:
     total_rollout_sets = 0
     previews: list[dict[str, Any]] = []
 
-    for prompt_index, prompt in enumerate(EVALUATION_PROMPTS):
+    for prompt_index, prompt in enumerate(prompts):
         evaluation_seed = SEED + 10_000 + prompt_index
         torch.manual_seed(evaluation_seed)
         torch.cuda.manual_seed_all(evaluation_seed)
@@ -331,7 +347,7 @@ def evaluate_policy(model: Any, tokenizer: Any, torch: Any) -> dict[str, Any]:
     )
     dimension_means = reward_dimension_means(all_score_sets)
     return {
-        "prompts": len(EVALUATION_PROMPTS),
+        "prompts": len(prompts),
         "samples": sample_count,
         "strict_passes": strict_passes,
         "strict_pass_rate": strict_passes / sample_count,
@@ -372,19 +388,43 @@ def comparison_delta(
 
 
 @app.function(gpu="L4", timeout=15 * 60, volumes={VOLUME_PATH: volume})
-def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
+def train_vpo(
+    steps: int = SMOKE_STEPS,
+    profile: str = "legacy",
+) -> dict[str, Any]:
     import torch
 
     if not 1 <= steps <= FULL_STEPS:
         raise ValueError(f"training steps must be between 1 and {FULL_STEPS}")
+    if profile not in {"legacy", "wide"}:
+        raise ValueError("profile must be either 'legacy' or 'wide'")
 
     run_kind = "smoke" if steps <= 5 else "full"
-    output_path = SMOKE_OUTPUT_PATH if run_kind == "smoke" else FULL_OUTPUT_PATH
+    if profile == "wide":
+        source_checkpoint_path = (
+            WIDE_SMOKE_SOURCE_CHECKPOINT_PATH
+            if run_kind == "smoke"
+            else WIDE_FULL_SOURCE_CHECKPOINT_PATH
+        )
+        output_path = (
+            WIDE_SMOKE_OUTPUT_PATH if run_kind == "smoke" else WIDE_FULL_OUTPUT_PATH
+        )
+        training_prompts = WIDE_TRAINING_PROMPTS
+        evaluation_prompts = (
+            WIDE_EVALUATION_PROMPTS
+            if run_kind == "full"
+            else WIDE_EVALUATION_PROMPTS[:4]
+        )
+    else:
+        source_checkpoint_path = SOURCE_CHECKPOINT_PATH
+        output_path = SMOKE_OUTPUT_PATH if run_kind == "smoke" else FULL_OUTPUT_PATH
+        training_prompts = TRAINING_PROMPTS
+        evaluation_prompts = EVALUATION_PROMPTS
 
     started_at = time.monotonic()
     volume.reload()
-    if not SOURCE_CHECKPOINT_PATH.exists():
-        raise FileNotFoundError(f"missing source checkpoint: {SOURCE_CHECKPOINT_PATH}")
+    if not source_checkpoint_path.exists():
+        raise FileNotFoundError(f"missing source checkpoint: {source_checkpoint_path}")
 
     random.seed(SEED)
     torch.manual_seed(SEED)
@@ -394,7 +434,7 @@ def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
     tokenizer = load_tokenizer()
     model = build_model(tokenizer)
     checkpoint = torch.load(
-        SOURCE_CHECKPOINT_PATH,
+        source_checkpoint_path,
         map_location="cpu",
         weights_only=False,
     )
@@ -411,11 +451,16 @@ def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
         weight_decay=0.01,
     )
 
-    baseline_evaluation = evaluate_policy(model, tokenizer, torch)
+    baseline_evaluation = evaluate_policy(
+        model,
+        tokenizer,
+        torch,
+        evaluation_prompts,
+    )
 
     step_results: list[dict[str, Any]] = []
     for step in range(steps):
-        prompt = TRAINING_PROMPTS[step % len(TRAINING_PROMPTS)]
+        prompt = training_prompts[step % len(training_prompts)]
         sample_count = ROLLOUTS_PER_PROMPT * STORIES_PER_ROLLOUT
         training_seed = SEED + step
         torch.manual_seed(training_seed)
@@ -505,7 +550,12 @@ def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
         if step < 2 or (step + 1) % 10 == 0:
             print(json.dumps(result, sort_keys=True))
 
-    vpo_evaluation = evaluate_policy(model, tokenizer, torch)
+    vpo_evaluation = evaluate_policy(
+        model,
+        tokenizer,
+        torch,
+        evaluation_prompts,
+    )
 
     parameter_delta_squared = torch.zeros((), device="cuda")
     with torch.inference_mode():
@@ -521,12 +571,18 @@ def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
     result = {
         "algorithm": "VPO own-pool estimator with dual-clip PPO",
         "set_policy": "three independently sampled stories per rollout set",
-        "source_checkpoint": str(SOURCE_CHECKPOINT_PATH),
-        "source_steps": int(checkpoint.get("steps", checkpoint.get("step", 0))),
+        "profile": profile,
+        "source_checkpoint": str(source_checkpoint_path),
+        "source_steps": int(
+            checkpoint.get(
+                "training_steps",
+                checkpoint.get("steps", checkpoint.get("step", 0)),
+            )
+        ),
         "run_kind": run_kind,
         "training_steps": steps,
-        "training_prompts": len(TRAINING_PROMPTS),
-        "evaluation_prompts": len(EVALUATION_PROMPTS),
+        "training_prompts": len(training_prompts),
+        "evaluation_prompts": len(evaluation_prompts),
         "rollouts_per_prompt": ROLLOUTS_PER_PROMPT,
         "stories_per_rollout": STORIES_PER_ROLLOUT,
         "evaluation_rollouts_per_prompt": EVALUATION_ROLLOUTS_PER_PROMPT,
@@ -556,7 +612,8 @@ def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
         {
             "model": model.state_dict(),
             "optimizer": optimizer.state_dict(),
-            "source_checkpoint": str(SOURCE_CHECKPOINT_PATH),
+            "source_checkpoint": str(source_checkpoint_path),
+            "profile": profile,
             "run_kind": run_kind,
             "training_steps": steps,
             "algorithm": result["algorithm"],
@@ -564,11 +621,15 @@ def train_vpo(steps: int = SMOKE_STEPS) -> dict[str, Any]:
         temporary_checkpoint,
     )
     os.replace(temporary_checkpoint, output_path / "model.pt")
+    hf_model_path = output_path / "hf-model"
+    hf_model_path.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(hf_model_path, safe_serialization=True)
+    tokenizer.save_pretrained(hf_model_path)
     (output_path / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     volume.commit()
     return result
 
 
 @app.local_entrypoint()
-def main(steps: int = SMOKE_STEPS) -> None:
-    print(json.dumps(train_vpo.remote(steps), indent=2))
+def main(steps: int = SMOKE_STEPS, profile: str = "legacy") -> None:
+    print(json.dumps(train_vpo.remote(steps, profile), indent=2))

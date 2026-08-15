@@ -6,7 +6,6 @@ from typing import Any
 
 import modal
 
-from english_story_vpo_core import preferred_story_subject
 from vpo_story_api_core import (
     InvalidVpoStoryRequest,
     make_candidate,
@@ -19,7 +18,7 @@ VOLUME_NAME = "tinystories-token-compression"
 VOLUME_PATH = Path("/compression")
 TOKENIZER_PATH = VOLUME_PATH / "tokenizers" / "bpe-16k"
 CHECKPOINT_PATH = (
-    VOLUME_PATH / "runs" / "bpe-16k-english-positive-story-vpo" / "model.pt"
+    VOLUME_PATH / "runs" / "bpe-16k-wide-subject-vpo" / "model.pt"
 )
 MAX_NEW_TOKENS = 80
 STORY_COUNT = 3
@@ -41,9 +40,11 @@ image = (
         "wordfreq==3.1.1",
     )
     .add_local_python_source(
+        "english_story_data",
         "english_story_vpo_core",
         "vpo_story_api_core",
         "whoops_neologism_verifier",
+        "wide_story_data",
     )
 )
 
@@ -51,19 +52,10 @@ app = modal.App(APP_NAME)
 volume = modal.Volume.from_name(VOLUME_NAME)
 
 
-def format_prompt(prompt: str, story_starter: str) -> str:
+def format_prompt(prompt: str) -> str:
     """Format one user theme for the trained story model."""
 
-    return f"{SYSTEM_PROMPT}\nUser: {prompt}\nAssistant: {story_starter}"
-
-
-def story_starter_for_prompt(prompt: str) -> str:
-    """Seed one recognized subject so the tiny model cannot silently replace it."""
-
-    subject = preferred_story_subject(prompt)
-    return (
-        f"once there lived one {subject}. the {subject}" if subject is not None else ""
-    )
+    return f"{SYSTEM_PROMPT}\nUser: {prompt}\nAssistant: "
 
 
 def build_model(tokenizer: Any) -> Any:
@@ -117,9 +109,8 @@ class VpoStoryService:
     def sample_stories(self, prompt: str) -> list[str]:
         """Sample exactly three independent raw stories for comparison."""
 
-        story_starter = story_starter_for_prompt(prompt)
         encoded = self._tokenizer(
-            format_prompt(prompt, story_starter),
+            format_prompt(prompt),
             return_tensors="pt",
         )
         input_ids = encoded["input_ids"].repeat(STORY_COUNT, 1)
@@ -145,9 +136,7 @@ class VpoStoryService:
             continuation = " ".join(
                 self._tokenizer.decode(token_ids, skip_special_tokens=True).split()
             )
-            stories.append(
-                " ".join(part for part in (story_starter, continuation) if part)
-            )
+            stories.append(continuation)
         return stories
 
     def _generate_response(self, request: dict[str, object]) -> dict[str, Any]:

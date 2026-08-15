@@ -113,3 +113,15 @@ The run took 88.09 seconds and cost `$0.02289327`. Its checkpoint is stored at `
 `vpo_story_api.py` serves three raw candidates from those weights at `https://thoriqakbar0--tiny-vpo-stories.modal.run`. The unlisted `https://ta-0.com/vpo` page displays the selected story and all candidate scores.
 
 See `VPO_TRAINING.md` for the controlled metrics, tradeoff, cost, response contract, deployment bounds, and reproduction commands.
+
+## Wide subject retraining
+
+The widened rerun teaches 24 subject mappings instead of inserting a subject at runtime.
+
+After 1,000 SFT updates, gated subject coverage rose from `7.64%` to `96.53%` across 144 held-out stories. Both language and subject best-of-three metrics reached `100%`.
+
+Another 100 VPO updates did not materially improve those results. The experiment therefore credits widened supervised data, not VPO, for the gain.
+
+See `WIDE_RETRAINING.md` for the full controlled comparison, cost, raw example, reproduction commands, and artifact paths.
+
+Download `wide-vpo-story-model/` for portable `safetensors` weights and a prompt-to-story CPU runner.

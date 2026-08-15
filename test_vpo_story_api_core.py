@@ -70,7 +70,9 @@ def test_response_prefers_strict_theme_coverage_over_soft_reward() -> None:
     response = make_vpo_story_response(candidates, prompt="robot gift river")
 
     assert response["selected_index"] == 1
+    assert response["sft_updates"] == 1000
     assert response["training_updates"] == 100
+    assert response["supported_subjects"] == 24
     assert len(response["candidates"]) == 3
 
 
