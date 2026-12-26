@@ -6,7 +6,7 @@ Yes, if the decoder blocks the letter. That guarantee says nothing about whether
 
 > once there lived one robot in the river. the robot loved one key. one evening the key fell into the tree. the robot felt low but kept hope. the robot took one step. one queen met the robot. the queen used one hook to lift the key. the robot felt joy. both felt good. they went home together.
 
-That story is from the [saved evaluation](english-positive-story-model/evaluation.json), for the prompt "Write a complete positive story about a robot that loses one gift."
+That story is from the [saved evaluation](english-positive-story-model/evaluation.json), for the prompt "Write a complete positive story about a robot that loses one gift." The model chose the key itself. The current runner uses supported words from your prompt, so the same request now gets a gift.
 
 ## Run a saved model
 
@@ -38,8 +38,8 @@ The other two models use the same steps from their own folders. Their commands a
 A story can avoid `a` for different reasons. Check which one applies before you credit the model.
 
 - **Constrained decoding.** The first sweep and the token compression run block every token that contains `a` or `A`. The positive story runner goes further. It writes a fixed template, and fills each slot with a supported word from your prompt or the model's choice from a word list. The decoder makes the output pass. A pass does not show that the model learned the rule.
-- **Trained behavior.** Raw samples with no blocking or repair show what training changed. The widened model passed the full language check on 139 of 144 raw stories. The positive story model passed on none of its four raw samples.
-- **Reranking.** The wide runner samples three raw stories and prints the best one. "Best of three" counts a group as a pass when at least one story passes. Reranking picks from what the model wrote. If all three stories break a rule, it still prints one of them.
+- **Trained behavior.** Raw samples with no blocking or repair show what training changed. The widened model passed the full language check on 139 of 144 raw stories. All four raw samples from the positive story model avoided `a`, but they got stuck repeating words and none passed the full check.
+- **Reranking.** The wide runner samples three raw stories and prints the best one. "Best of three" counts a group as a pass when at least one story passes. Reranking picks from what the model wrote. If all three stories break a rule, it still prints one of them. Its ranking looks at the letter, subject, length, positive words, and ending. It does not check vocabulary or sounds. The 139 of 144 result comes from the full evaluation check, not this runner.
 
 The invented-word runner uses a fourth method, repair after generation. Pass `--show-raw` to compare the model's own output with the repaired story.
 
@@ -71,11 +71,11 @@ Read the normal and blocked samples side by side in [`results/`](results), or re
 | Whoops or an invented word | All four raw replies were invented words without `a`. Two prompts called for `whoops`, and the model missed both. | [Whoops](WHOOPS_NEOLOGISM.md) |
 | Invented stories | All four raw stories avoided `a`, and about 91% of their words passed the invented-word check. None passed the whole story check without repair. | [Invented stories](INVENTED_STORY_MODEL.md) |
 | English-only audit | Only 9.09% of the raw words from the invented-story model matched the English word list. That led to the English models. | [Audit](ENGLISH_ONLY_AUDIT.md) |
-| Positive English stories | The template decoder passed four of four prompts. Raw output passed none. | [Positive stories](ENGLISH_POSITIVE_STORY.md) |
+| Positive English stories | The template decoder passed four of four prompts. All four raw outputs avoided `a`, but none passed the full check. | [Positive stories](ENGLISH_POSITIVE_STORY.md) |
 | VPO smoke test | Two updates changed the weights. The test showed that the training path works, not that the model improved. | [Smoke test](VPO_SMOKE.md) |
 | First full VPO run | Subject and theme coverage rose from 39.58% to 70.83%. Strict passes on single stories fell from 93.75% to 87.5%. | [VPO training](VPO_TRAINING.md) |
 | Wider subjects | Supervised training on 24 subjects raised subject coverage from 7.64% to 96.53%. Another 100 VPO updates left that rate unchanged. | [Wide retraining](WIDE_RETRAINING.md) |
-| VPO v2 | The best of 12 stories scored higher, from 0.730142 to 0.740155. Strict passes on single stories fell from 57.64% to 55.56%. No story included all three requested details. | [VPO v2](VPO_V2.md) |
+| VPO v2 | The best of 12 stories scored higher, from 0.730142 to 0.740155. Strict passes fell from 57.64% to 55.56% on single stories, and from 100% to 97.92% on the best of three. No story included all three requested details. | [VPO v2](VPO_V2.md) |
 
 VPO is [Vector Policy Optimization](https://arxiv.org/abs/2605.22817). It trains on several reward scores for each group of stories. These runs use a small adaptation of the method. The evaluation prompts and checks differ between runs, so compare numbers only within a row.
 
@@ -143,7 +143,7 @@ The follow-ups load checkpoints from the `tinystories-token-compression` Volume 
 4. `modal run wide_story_train.py --full` trains the [wider subjects](WIDE_RETRAINING.md) from the step 3 checkpoint.
 5. `modal run english_story_vpo_train.py --profile v2 --steps 100` runs [VPO v2](VPO_V2.md) from the step 4 checkpoint. Use `--profile wide` instead to repeat the VPO run in the wider-subject report.
 
-`whoops_neologism_train.py` needs only step 1. It now trains the invented-story model, not the earlier single-word one.
+`whoops_neologism_train.py` trains the invented-story model and needs only step 1. You can't repeat the recorded run exactly. That run started from the single-word model, and no script here trains it now. In a new account, the script starts from the step 1 model instead.
 
 ## Hosted demo
 
