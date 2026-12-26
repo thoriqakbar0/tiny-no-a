@@ -1,139 +1,152 @@
-# TinyStories no-a sweep
+# TinyStories no-a experiments
 
-This experiment trains the official TinyStories 1M, 3M, and 8M architectures from random initialization.
+Can a tiny language model tell a story without the letter `a`? This repo has the training code, saved results, and three small models from that experiment. Each model has 10.9 million parameters and runs on a CPU.
 
-Each model receives the same TinyStories stream, tokenizer, seed, batch size, sequence length, and step budget. Evaluation generates each prompt normally and with every token containing `a` or `A` blocked.
+Yes, if the decoder blocks the letter. That guarantee says nothing about whether the story makes sense. The later runs train on synthetic stories, and the most reliable runner fills blanks in a fixed story template:
 
-The `NoATaskset` environment uses `verifiers.v1` from `verifiers==0.3.0`. It scores the forbidden-letter invariant, useful output length, and trigram repetition. The environment is reusable by Prime-RL.
+> once there lived one robot in the river. the robot loved one key. one evening the key fell into the tree. the robot felt low but kept hope. the robot took one step. one queen met the robot. the queen used one hook to lift the key. the robot felt joy. both felt good. they went home together.
 
-The checkpoint names describe transformer-body scale. Results report both body and total parameter counts.
+That story is from the [saved evaluation](english-positive-story-model/evaluation.json), for the prompt "Write a complete positive story about a robot that loses one gift."
 
-## Run
+## Run a saved model
+
+You need Git and Python 3.11 or 3.12. The model weights come with the clone. You don't need a GPU or a Modal account.
 
 ```bash
-python3 -m pip install modal pytest
+git clone https://github.com/thoriqakbar0/tiny-no-a.git
+cd tiny-no-a/english-positive-story-model
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run_text.py "a robot loses one gift in the woods"
+```
+
+If you use Python 3.11, replace `python3.12` with `python3.11`. The install downloads PyTorch.
+
+The command prints one story about a robot, a gift, and the woods. It stops with an error if the story breaks the runner's word rules.
+
+The other two models use the same steps from their own folders. Their commands and supported prompts are in each README.
+
+| Folder | What it writes | How the runner treats the output |
+| --- | --- | --- |
+| [`english-positive-story-model`](english-positive-story-model/README.md) | Positive English stories | Fills six slots in a fixed template |
+| [`wide-vpo-story-model`](wide-vpo-story-model/README.md) | English stories about 24 subjects | Samples three raw stories and prints the highest-ranked one |
+| [`whoops-story-model`](whoops-story-model/README.md) | Stories made of `whoops` and invented words | Replaces invalid words and extends short stories |
+
+## What the letter check shows
+
+A story can avoid `a` for different reasons. Check which one applies before you credit the model.
+
+- **Constrained decoding.** The first sweep and the token compression run block every token that contains `a` or `A`. The positive story runner goes further. It writes a fixed template, and fills each slot with a supported word from your prompt or the model's choice from a word list. The decoder makes the output pass. A pass does not show that the model learned the rule.
+- **Trained behavior.** Raw samples with no blocking or repair show what training changed. The widened model passed the full language check on 139 of 144 raw stories. The positive story model passed on none of its four raw samples.
+- **Reranking.** The wide runner samples three raw stories and prints the best one. "Best of three" counts a group as a pass when at least one story passes. Reranking picks from what the model wrote. If all three stories break a rule, it still prints one of them.
+
+The invented-word runner uses a fourth method, repair after generation. Pass `--show-raw` to compare the model's own output with the repaired story.
+
+The checks also cover different things. The first sweep checks only for the letter. The English checks also require known words and reject the `AA`, `AE`, `AW`, and `AY` sounds listed in the CMU Pronouncing Dictionary. No check listens to audio or measures whether a story is coherent.
+
+## Results
+
+All runs are from August 2026. Each used one training seed.
+
+### First sweep
+
+The sweep trained the official TinyStories 1M, 3M, and 8M architectures from random initialization for 800 steps. The models shared a data stream, tokenizer, seed, batch size, sequence length, and step budget.
+
+| Architecture | Total parameters | Final mean loss | Blocked samples without `a` |
+| --- | ---: | ---: | ---: |
+| 1M | 3,745,984 | 3.8069 | 3 of 3 |
+| 3M | 8,278,400 | 3.2494 | 3 of 3 |
+| 8M | 19,702,528 | 2.8352 | 3 of 3 |
+
+The architecture names describe the transformer body, not the total parameter count. The 8M architecture had the lowest loss, but blocking still caused repetition and awkward phrasing. The successful run cost $0.17976, or $0.18283 with one failed startup.
+
+Read the normal and blocked samples side by side in [`results/`](results), or read the [sweep report](RESULTS.md).
+
+### Follow-up runs
+
+| Run | What happened | Report |
+| --- | --- | --- |
+| Token compression | A 16k vocabulary beat 4k and 8k. After 10,000 steps it reached 0.505231 validation bits per byte. All three blocked samples avoided `a`, and the stories were incoherent. | [Compression](COMPRESSION_EXPERIMENT.md) |
+| Whoops or an invented word | All four raw replies were invented words without `a`. Two prompts called for `whoops`, and the model missed both. | [Whoops](WHOOPS_NEOLOGISM.md) |
+| Invented stories | All four raw stories avoided `a`, and about 91% of their words passed the invented-word check. None passed the whole story check without repair. | [Invented stories](INVENTED_STORY_MODEL.md) |
+| English-only audit | Only 9.09% of the raw words from the invented-story model matched the English word list. That led to the English models. | [Audit](ENGLISH_ONLY_AUDIT.md) |
+| Positive English stories | The template decoder passed four of four prompts. Raw output passed none. | [Positive stories](ENGLISH_POSITIVE_STORY.md) |
+| VPO smoke test | Two updates changed the weights. The test showed that the training path works, not that the model improved. | [Smoke test](VPO_SMOKE.md) |
+| First full VPO run | Subject and theme coverage rose from 39.58% to 70.83%. Strict passes on single stories fell from 93.75% to 87.5%. | [VPO training](VPO_TRAINING.md) |
+| Wider subjects | Supervised training on 24 subjects raised subject coverage from 7.64% to 96.53%. Another 100 VPO updates left that rate unchanged. | [Wide retraining](WIDE_RETRAINING.md) |
+| VPO v2 | The best of 12 stories scored higher, from 0.730142 to 0.740155. Strict passes on single stories fell from 57.64% to 55.56%. No story included all three requested details. | [VPO v2](VPO_V2.md) |
+
+VPO is [Vector Policy Optimization](https://arxiv.org/abs/2605.22817). It trains on several reward scores for each group of stories. These runs use a small adaptation of the method. The evaluation prompts and checks differ between runs, so compare numbers only within a row.
+
+### Limits
+
+- The samples are small. The first sweep checked nine blocked outputs, and several follow-ups used four prompts.
+- The English stories follow a narrow pattern learned from synthetic examples. They are not evidence of open-ended writing.
+- The letter check looks for plain `a` and `A`. It does not catch accented letters. One blocked 1M sample ends with a stray `â`.
+- The first sweep's reward gives 70% of its weight to avoiding `a`. The rest covers length and repetition, so an incoherent story can score well.
+- The JSON results for the first full VPO run and VPO v2 are not in this repo. Their numbers come from the reports.
+
+## Check the saved results
+
+These commands run on your machine. They don't start a Modal job. Run them from the repository root with [uv](https://docs.astral.sh/uv/) installed.
+
+Run the tests:
+
+```bash
+uv run --no-project --python 3.12 \
+  --with pytest \
+  --with 'verifiers[modal]==0.3.0' \
+  --with wordfreq==3.1.1 \
+  --with cmudict==1.1.3 \
+  python -m pytest -q
+```
+
+Rescore the first sweep's saved samples:
+
+```bash
+uv run --no-project --python 3.12 --with verifiers==0.3.0 python rescore_results.py
+```
+
+The second command rewrites `results/verifier-summary.json`. Run `git diff results/` afterward. No output means your scores match the saved ones.
+
+The scorer is `NoATaskset` in [`no_a_verifier.py`](no_a_verifier.py). It uses `verifiers.v1`, so you can reuse it in Prime-RL.
+
+## Train the first sweep again
+
+Training runs on [Modal](https://modal.com) and charges your account. You need a Modal account with access to L4 GPUs.
+
+```bash
+python3 -m pip install modal
 modal setup
-python3 -m pytest -q
 modal run --detach sweep.py
 ```
 
-The run uses three parallel Nvidia L4 containers. Each function has a 90-minute timeout, limiting scheduled GPU cost to approximately $3.60 before CPU and memory charges.
+The run starts three L4 containers in parallel. Each attempt can last 90 minutes, and Modal can retry each container once. At the rate used for this project, $0.000222 per L4 second, the GPU ceiling is about $3.60 without retries and $7.20 with them. CPU and memory cost extra. The recorded run cost about $0.18.
 
-The first completed 800-step sweep cost $0.17 for the successful app and $0.18 including one failed startup attempt.
-
-Check progress and billing:
+Check the logs and the bill:
 
 ```bash
 modal app logs tinystories-no-a-sweep
 modal billing report --for today --show-resources
 ```
 
-Outputs persist in the `tinystories-no-a-sweep` Modal Volume.
+The results and checkpoints go to the `tinystories-no-a-sweep` Modal Volume. If a model's result is already there, `sweep.py` returns it and does not train again.
 
-Rescore downloaded samples with the Prime-RL verifier:
+### Train the follow-ups
 
-```bash
-uv run --with verifiers==0.3.0 python rescore_results.py
-```
+The follow-ups load checkpoints from the `tinystories-token-compression` Volume in your Modal account. A new account must run them in this order. Read the linked report for costs before you start each one.
 
-## Token compression follow-up
+1. `modal run compression_sweep.py` trains the base model. The [recorded run](COMPRESSION_EXPERIMENT.md) cost $0.87.
+2. `modal run english_story_train.py` trains the [positive story model](ENGLISH_POSITIVE_STORY.md).
+3. `modal run english_story_vpo_train.py --steps 100` runs the [first full VPO training](VPO_TRAINING.md).
+4. `modal run wide_story_train.py --full` trains the [wider subjects](WIDE_RETRAINING.md) from the step 3 checkpoint.
+5. `modal run english_story_vpo_train.py --profile v2 --steps 100` runs [VPO v2](VPO_V2.md) from the step 4 checkpoint. Use `--profile wide` instead to repeat the VPO run in the wider-subject report.
 
-`compression_sweep.py` compares 4k, 8k, and 16k byte-level BPE tokenizers with tied embeddings and packed sequences.
+`whoops_neologism_train.py` needs only step 1. It now trains the invented-story model, not the earlier single-word one.
 
-The completed run chose BPE 16k by validation bits per byte. The 10,000-step model reached `0.505231` bits per byte.
+## Hosted demo
 
-The no-`a` constraint passed mechanically. Generated stories remained incoherent, so the experiment does not claim useful language quality.
+The [story playground](https://ta-0.com/vpo) compares the widened supervised model with VPO v2 on the same prompt and seed. Enter one subject, one object, and one place, such as `cat, puzzle, moon`. Modal receives your prompt, so leave out private information.
 
-See `COMPRESSION_EXPERIMENT.md` for costs, metrics, output previews, limitations, and the checkpoint incident.
-
-Downloaded machine-readable results are in `compression-results/`.
-
-## Whoops-or-neologism follow-up
-
-`whoops_neologism_train.py` completed a 1,000-step fine-tune for `whoops` responses and invented single words.
-
-`whoops_neologism_verifier.py` supplies the Prime-RL Verifiers taskset and strict output guard.
-
-All four raw evaluation outputs were single, `a`-free neologisms. The optional mishap distinction remained weak.
-
-See `WHOOPS_NEOLOGISM.md` for behavior, exact billing, output previews, limitations, and saved artifacts.
-
-## Invented story rerun
-
-The rerun accepts one ordinary text prompt. It generates a short story using only `whoops` or invented, no-`a` words.
-
-The 1,000-step run processed 32,000 synthetic examples in 99.78 seconds. Its final mean loss was `1.697892`.
-
-Raw outputs excluded `a` in all four evaluations. About 91% of raw words passed the strict neologism check.
-
-The local runner repairs truncated fragments and guarantees the complete story contract.
-
-Read `INVENTED_STORY_MODEL.md` for the full experiment narrative.
-
-Download `whoops-story-model.zip` for standard `safetensors` weights, tokenizer files, and the CPU text runner.
-
-## English-only audit
-
-The invented-story weights fail an English-only contract. Only 9.09% of raw evaluation words matched the English frequency lexicon.
-
-`EnglishOnlyStoryTask` adds a strict Prime-RL verifier for recognized English words without the forbidden glyph or sound family.
-
-See `ENGLISH_ONLY_AUDIT.md` for the contract, exact audit, known-good example, and pronunciation limitations.
-
-## Positive English story model
-
-`english_story_train.py` fine-tunes the clean BPE 16k checkpoint on 48,000 complete positive English stories.
-
-The final decoder uses no fallback. It emits verified grammar tokens while the model selects six meaningful story slots.
-
-All four final evaluations passed with reward `1.0`. Every emitted word is English and excludes the forbidden glyph and phone family.
-
-The brave design shapes each story around difficulty, one honest step, help, hope, joy, and reunion.
-
-See `ENGLISH_POSITIVE_STORY.md` for training evidence, raw-model limitations, reasoning-token boundaries, costs, and a full example.
-
-Download `english-positive-story-model.zip` for the weights and local CPU runner.
-
-## VPO smoke test
-
-`english_story_vpo_train.py` applies a two-step Vector Policy Optimization update to the saved positive-story checkpoint.
-
-The corrected L4 smoke produced nonzero advantages, gradients, and parameter changes. Its matched 24-sample comparison moved from 23 to 24 strict passes, but its expected-best score fell by `0.000250`.
-
-This validates the training path. It does not establish that VPO improves the model.
-
-See `VPO_SMOKE.md` for the estimator, reward-saturation correction, controlled comparison, outputs, artifacts, runtime, and exact billing.
-
-## Full VPO run
-
-The approved 100-update L4 run improved held-out subject/theme coverage from `39.58%` to `70.83%`. Individual strict no-a story passes fell from `93.75%` to `87.5%`, while strict best-of-three stayed at `100%`.
-
-The run took 88.09 seconds and cost `$0.02289327`. Its checkpoint is stored at `runs/bpe-16k-english-positive-story-vpo/model.pt` in the `tinystories-token-compression` Modal Volume.
-
-`vpo_story_api.py` serves three raw candidates from those weights at `https://thoriqakbar0--tiny-vpo-stories.modal.run`. The unlisted `https://ta-0.com/vpo` page displays the selected story and all candidate scores.
-
-See `VPO_TRAINING.md` for the controlled metrics, tradeoff, cost, response contract, deployment bounds, and reproduction commands.
-
-## Wide subject retraining
-
-The widened rerun teaches 24 subject mappings instead of inserting a subject at runtime.
-
-After 1,000 SFT updates, gated subject coverage rose from `7.64%` to `96.53%` across 144 held-out stories. Both language and subject best-of-three metrics reached `100%`.
-
-Another 100 VPO updates did not materially improve those results. The experiment therefore credits widened supervised data, not VPO, for the gain.
-
-See `WIDE_RETRAINING.md` for the full controlled comparison, cost, raw example, reproduction commands, and artifact paths.
-
-Download `wide-vpo-story-model/` for portable `safetensors` weights and a prompt-to-story CPU runner.
-
-The live `/vpo` playground now runs the widened SFT and VPO checkpoints with the same prompt and sampling seed. It shows their verifier-selected stories side by side.
-
-## VPO v2
-
-The first widened VPO run used independent story samples and an almost-saturated single-subject reward. VPO v2 now produces three stories in one autoregressive chain and scores one subject, one item, and one place independently.
-
-The two-update L4 smoke passed its optimization-signal gate. The subsequent 100-update run improved held-out uniform best@12 from `0.730142` to `0.740155` and reward-space diversity from `1.777728` to `1.812602`.
-
-This is a search win with a product tradeoff. Strict single-story compliance fell from `57.64%` to `55.56%`, strict best-of-three fell from `100%` to `97.92%`, and no evaluated story completed all three requested details.
-
-See `VPO_V2.md` for the design, exact smoke and full-run metrics, billing, artifacts, and reproduction commands.
+[`vpo_story_api.py`](vpo_story_api.py) runs the playground's model service. [`story_api.py`](story_api.py) is a separate, authenticated service for the positive story model. See [the API guide](STORY_API.md) to deploy it to your own account.
